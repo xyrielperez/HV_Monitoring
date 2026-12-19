@@ -30,28 +30,44 @@
  $('closeFiles').onclick=()=>manager.close()
  manager.onclose=release
  $('backFiles').onclick=directory
- function add(blob,time,status){
-  const video=blob.type.startsWith('video/')
-  const ext=video?(blob.type.includes('mp4')?'mp4':'webm'):'jpg'
-  const name=folder+'-'+time+'-'+(items.length+1)+'.'+ext
-  const url=URL.createObjectURL(blob)
-  links.push(url);items.push({blob,name,url,time,status,video})
+ function folderName(way){
+  const safe=way.replace(/[^a-zA-Z0-9_-]/g,'_')
+  return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(safe)?'WB-'+safe:safe
+ }
+ function contents(p,root){
+  const entries=[]
+  const details=['Waybill number: '+p.way,'Receiver: '+(p.owner||''),'Address: '+(p.address||''),
+   'Description: '+(p.desc||''),'Declared value: '+(p.amount==null?'':money(p.amount)),'','Tracking history (newest first)']
+  for(const event of p.events){
+   details.push('',stamp(event.time)+' PHT · '+event.status,'Hub: '+(event.place||''),'Notes: '+(event.note||''))
+   function add(blob,time,lines){
+    const video=blob.type.startsWith('video/')
+    const ext=video?(blob.type.includes('mp4')?'mp4':'webm'):'jpg'
+    const name=root+'-'+time+'-'+(entries.length+1)+'.'+ext
+    entries.push({root,blob,name,time,status:event.status,video})
+    details.push('File: '+name,...(lines||[]))
+   }
+   for(const m of event.media||[])add(m.blob,m.time,m.lines)
+   if(event.photo){
+    const bytes=Uint8Array.from(atob(event.photo.split(',')[1]),s=>s.charCodeAt(0))
+    add(new Blob([bytes],{type:'image/jpeg'}),event.time)
+   }
+  }
+  const info={root,name:'Parcel.txt',time:p.events[0].time,blob:new Blob([details.join('\r\n')],{type:'text/plain;charset=utf-8'})}
+  return {entries,info}
  }
  $('folders').onclick=e=>{
   const btn=e.target.closest('button')
   if(!btn)return
   const p=data[btn.dataset.folder]
-  folder=p.way.replace(/[^a-zA-Z0-9_-]/g,'_')
-  if(/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(folder))folder='WB-'+folder
+  folder=folderName(p.way)
   $('directory').hidden=true;$('folderInfo').hidden=false
   $('folderName').textContent=p.way+' · '+(p.owner||'No owner listed')
   $('zipStatus').textContent=''
-  for(const event of p.events){
-   for(const m of event.media||[])add(m.blob,m.time,event.status)
-   if(event.photo){
-    const bytes=Uint8Array.from(atob(event.photo.split(',')[1]),s=>s.charCodeAt(0))
-    add(new Blob([bytes],{type:'image/jpeg'}),event.time,event.status)
-   }
+  items=contents(p,folder).entries
+  for(const item of items){
+   item.url=URL.createObjectURL(item.blob)
+   links.push(item.url)
   }
   const videos=items.filter(i=>i.video).length
   $('fileCount').textContent=items.length?(items.length-videos)+' photos · '+videos+' videos · '+(items.reduce((n,i)=>n+i.blob.size,0)/1048576).toFixed(2)+' MB':'No evidence yet. Save a photo or video on this parcel to see it here.'
@@ -80,11 +96,12 @@
   return bytes
  }
  const long=n=>[n,n>>>16]
- async function archive(entries,root,id){
+ async function archive(entries,id,progress=()=>{}){
   const parts=[],central=[]
   let offset=0,dirSize=0
   if(entries.length>=65535||entries.reduce((n,i)=>n+i.blob.size+512,0)>=0xffffffff)throw Error('Folder too large for ZIP. Download files individually.')
-  for(const {blob,name,time} of entries){
+  let doneCount=0
+  for(const {blob,name,time,root} of entries){
    let crc=-1
    const reader=blob.stream().getReader()
    while(true){
@@ -101,6 +118,7 @@
    const local=words(0x4b50,0x0403,...fields)
    const entry=words(0x4b50,0x0201,20,...fields,0,0,0,0,0,...long(offset))
    parts.push(local,path,blob);central.push(entry,path)
+   progress(++doneCount)
    offset+=local.length+path.length+blob.size;dirSize+=entry.length+path.length
   }
   const end=words(0x4b50,0x0605,0,0,entries.length,entries.length,...long(dirSize),...long(offset),0)
@@ -110,7 +128,7 @@
   const id=generation,status=$('zipStatus')
   zip.disabled=true;status.textContent='Preparing folder…'
   try{
-   const blob=await archive(items,folder,id)
+   const blob=await archive(items,id)
    if(id!==generation)return
    const a=document.createElement('a')
    a.href=URL.createObjectURL(blob);a.download=folder+'.zip';a.textContent='Save '+a.download
@@ -118,5 +136,49 @@
    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000)
   }catch(err){if(id===generation)status.textContent='Unable to create ZIP. Download files individually.'}
   finally{if(id===generation)zip.disabled=false}
+ }
+ const bulk=$('bulkZip'),save=$('saveBulk'),bar=$('bulkProgress'),status=$('bulkStatus')
+ $('closeBulk').onclick=()=>bulk.close()
+ bulk.onclose=()=>{
+  generation++
+  if(save.hasAttribute('href')){
+   const url=save.href
+   setTimeout(()=>URL.revokeObjectURL(url),120000)
+   save.removeAttribute('href')
+  }
+ }
+ $('download').onclick=async()=>{
+  if(!data.length||bulk.open)return
+  const parcels=data.slice(),id=++generation
+  const entries=[],used=new Set()
+  status.textContent='Preparing '+parcels.length+' folders…'
+  save.hidden=true;bar.hidden=false;bar.removeAttribute('value')
+  $('closeBulk').textContent='Cancel'
+  bulk.showModal()
+  try{
+   for(const [index,p] of parcels.entries()){
+    if(index%20===0)await new Promise(resolve=>setTimeout(resolve,0))
+    if(id!==generation)return
+    const base=folderName(p.way)
+    let root=base,suffix=1
+    while(used.has(root.toUpperCase()))root=base+'-'+(++suffix)
+    used.add(root.toUpperCase())
+    const group=contents(p,root)
+    entries.push(group.info,...group.entries)
+   }
+   bar.max=entries.length;bar.value=0
+   status.textContent='Packing '+entries.length+' files…'
+   const blob=await archive(entries,id,n=>{bar.value=n})
+   if(id!==generation)return
+   const date=new Date(Date.now()+28800000).toISOString().slice(0,10)
+   save.download=(demo?'Demo-':'')+'High-Value-Parcels-'+date+'.zip'
+   save.href=URL.createObjectURL(blob);save.hidden=false
+   status.textContent=parcels.length+' folders · '+entries.length+' files · '+(blob.size/1048576).toFixed(2)+' MB. If the download does not start, tap Save ZIP.'
+   save.click()
+  }catch(error){
+   if(id===generation)status.textContent='Could not create the full ZIP. Check device space. For archives near 4 GB or 65,535 files, download individual folders in File manager.'
+  }finally{
+   if(id===generation){bar.hidden=true;$('closeBulk').textContent='Close'}
+  }
  }
 })()

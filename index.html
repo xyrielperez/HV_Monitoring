@@ -42,14 +42,19 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div><h1>High-value parcels</h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export CSV</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="row between"><div><h1>High-value parcels</h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export all ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
 <div class="cards" id="cards"></div>
 <p id="result" role="status"></p><section class="panel"><div class="toolbar row between"><h2>Parcel register</h2><div class="row"><div class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Search parcels" placeholder="Search waybill, owner, address…"></div><select id="filter" aria-label="Filter by status"></select></div></div>
 <div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="blank" class="empty" hidden></div>
 <div class="foot row between"><span id="count"></span><div class="row"><button aria-label="Previous page" id="prev">‹</button><span id="page"></span><button aria-label="Next page" id="next">›</button></div></div></section>
-<small style="margin-top:15px">Stored on this device · No cloud backup · Times shown in Manila (PHT) · CSV includes filtered records without media.</small>
+<small style="margin-top:15px">Stored on this device · No cloud backup · Times shown in Manila (PHT) · ZIP includes all parcels and media, even when filtered.</small>
 </main>
+<dialog id="bulkZip"><h2>All parcel folders</h2>
+<p id="bulkStatus" role="status"></p>
+<progress id="bulkProgress" style="width:100%"></progress>
+<p style="margin:12px 0">This ZIP contains receiver details and evidence. Store it privately.</p>
+<div class="row between"><button id="closeBulk">Cancel</button><a hidden id="saveBulk" style="color:#007d70;font-weight:bold">Save ZIP</a></div></dialog>
 <dialog id="manager">
 <div class="row between"><h2>File manager</h2><button class="close" id="closeFiles" aria-label="Close file manager">✕</button></div>
 <div id="directory"><p>One folder per waybill on this device. Download a ZIP to keep a separate copy.</p>
@@ -68,11 +73,11 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v5</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v6</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
-<p>Download important media from tracking history. CSV saves only waybill numbers, owner names and addresses.</p>
+<p>Export all ZIP saves a folder per waybill with parcel details, tracking history and media. Keep the ZIP private.</p>
 </dialog>
 <dialog id="scanProgress"><h2>Reading waybill</h2><p id="scanMessage" role="status">Preparing image…</p><button style="margin-top:15px" id="cancelScan">Cancel</button></dialog>
 <dialog id="modal"><div class="row between"><h2 id="title"></h2><button class="close" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="detail"></div>
@@ -139,7 +144,7 @@ $('rows').innerHTML=shown.slice(start,start+8).map((p,i)=>{const e=p.events[0], 
 $('blank').hidden=!!shown.length
 $('blank').innerHTML=data.length?'<h2>No matching parcels</h2><button onclick="reset();render()">Clear filters</button>':'<h2>Your register is empty</h2><p>Add the first waybill to start tracking a parcel.</p><button class="primary" onclick="edit()">Add parcel</button>'
 $('count').textContent=shown.length?(start+1)+'–'+Math.min(start+8,shown.length)+' of '+shown.length+' parcels':'0 parcels'
-$('prev').disabled=!page;$('next').disabled=start+8>=shown.length;$('page').textContent=page+1;$('download').disabled=!shown.length
+$('prev').disabled=!page;$('next').disabled=start+8>=shown.length;$('page').textContent=page+1;$('download').disabled=!data.length
 }
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
 $('filter').onchange=$('query').oninput=()=>{page=0;render()}
@@ -299,8 +304,4 @@ tx.oncomplete=()=>{$('save').disabled=false;if(updated){$('modal').close();reset
 tx.onabort=()=>{$('save').disabled=false;$('error').textContent='Save failed. Check available browser storage.'}
 }catch{$('error').textContent='Unable to save. Check browser storage or try a smaller JPEG photo.';$('save').disabled=false}
 }
-$('download').onclick=()=>{
-const lines=[['Waybill Number','Name of the Owner','Address'],...shown.map(p=>[p.way,p.owner||'',p.address||''])]
-const csv=lines.map(row=>row.map(s=>'"'+s.replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=key()+'-parcels.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 </script><script src="import.js"></script><script src="mobile.js"></script><script src="files.js"></script><script src="vendor/scan/zxing.min.js"></script><script src="vendor/scan/tesseract.min.js"></script><script src="scan.js"></script></html>
