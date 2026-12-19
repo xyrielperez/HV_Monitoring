@@ -131,7 +131,7 @@
    const blob=await archive(items,id)
    if(id!==generation)return
    const a=document.createElement('a')
-   a.href=URL.createObjectURL(blob);a.download=folder+'-Exported-'+fileStamp()+'.zip';a.textContent='Save '+a.download
+   a.href=URL.createObjectURL(blob);a.download=fileStamp()+'-'+(historical()?activeDay+'-':'')+folder+'.zip';a.textContent='Save '+a.download
    status.replaceChildren(a);a.click()
    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000)
   }catch(err){if(id===generation)status.textContent='Unable to create ZIP. Download files individually.'}
@@ -174,7 +174,7 @@
    const blob=await archive(entries,id,n=>{bar.value=n})
    if(id!==generation)return
    const date=fileStamp()
-   save.download=(demo?'Demo-':'')+'High-Value-Parcels-Exported-'+date+'.zip'
+   save.download=date+'-'+(demo?'Demo-':historical()?'Register-'+activeDay+'-':'')+'High-Value-Parcels.zip'
    save.href=URL.createObjectURL(blob);save.hidden=false
    status.textContent=parcels.length+' folders · '+entries.length+' files · '+(blob.size/1048576).toFixed(2)+' MB. If the download does not start, tap Save ZIP.'
    if(toPC){
