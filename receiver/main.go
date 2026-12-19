@@ -85,6 +85,24 @@ func unpack(path, dir string) error {
 	return nil
 }
 
+var manila = time.FixedZone("PHT", 8*60*60)
+
+func uploadStamp(t time.Time) string {
+	return t.In(manila).Format("2006-01-02_15-04-05_PHT")
+}
+func logUpload(dir string, t time.Time) error {
+	f, err := os.OpenFile(filepath.Join(dir, "Uploads.txt"), os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0600)
+	if err != nil {
+		return err
+	}
+	_, err = fmt.Fprintln(f, t.In(manila).Format("2006-01-02 15:04:05 MST"))
+	closeErr := f.Close()
+	if err != nil {
+		return err
+	}
+	return closeErr
+}
+
 func receive(r io.Reader) (string, string, error) {
 	header := make([]byte, 20)
 	if _, err := io.ReadFull(r, header); err != nil {
@@ -144,7 +162,7 @@ func receive(r io.Reader) (string, string, error) {
 		return "", "", err
 	}
 	suffix := "-" + hex.EncodeToString(hash.Sum(nil)[:16])
-	name := time.Now().Format("2006-01-02_150405") + suffix
+	var name string
 	matches, err := os.ReadDir(root)
 	if err != nil {
 		return "", "", err
@@ -154,7 +172,12 @@ func receive(r io.Reader) (string, string, error) {
 		if !m.IsDir() || !strings.HasSuffix(m.Name(), suffix) {
 			continue
 		}
-		old, err := os.Open(filepath.Join(root, m.Name(), "Backup.zip"))
+		filename := "Backup.zip"
+		prefix := strings.TrimSuffix(m.Name(), suffix)
+		if strings.HasSuffix(prefix, "_PHT") {
+			filename = "Uploaded-" + prefix + ".zip"
+		}
+		old, err := os.Open(filepath.Join(root, m.Name(), filename))
 		if err != nil {
 			continue
 		}
@@ -171,9 +194,20 @@ func receive(r io.Reader) (string, string, error) {
 		if err := unpack(path, tmp); err != nil {
 			return "", "", err
 		}
+		uploaded := time.Now()
+		stamp := uploadStamp(uploaded)
+		name = stamp + suffix
+		if err := os.Rename(path, filepath.Join(tmp, "Uploaded-"+stamp+".zip")); err != nil {
+			return "", "", err
+		}
+		if err := logUpload(tmp, uploaded); err != nil {
+			return "", "", err
+		}
 		if err := os.Rename(tmp, filepath.Join(root, name)); err != nil {
 			return "", "", err
 		}
+	} else if err := logUpload(filepath.Join(root, name), time.Now()); err != nil {
+		return "", "", err
 	}
 	mac := hmac.New(sha256.New, key[16:])
 	mac.Write([]byte(name))

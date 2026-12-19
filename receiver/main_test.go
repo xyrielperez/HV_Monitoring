@@ -11,7 +11,9 @@ import (
 	"encoding/binary"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 )
 
 func transfer(t *testing.T, entry string) []byte {
@@ -41,7 +43,11 @@ func TestBackup(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	for _, n := range []string{"Backup.zip", "WB/photo.jpg", "WB/Parcel.txt"} {
+	stamp := strings.Split(name, "_PHT-")[0] + "_PHT"
+	if _, err := time.Parse("2006-01-02_15-04-05_PHT", stamp); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"Uploaded-" + stamp + ".zip", "WB/photo.jpg", "WB/Parcel.txt"} {
 		if _, e = os.Stat(filepath.Join(root, name, n)); e != nil {
 			t.Fatal(e)
 		}
@@ -49,6 +55,10 @@ func TestBackup(t *testing.T) {
 	other, _, e := receive(bytes.NewReader(packet))
 	if e != nil || other != name {
 		t.Fatal("duplicate")
+	}
+	log, err := os.ReadFile(filepath.Join(root, name, "Uploads.txt"))
+	if err != nil || bytes.Count(log, []byte(" PHT")) != 2 {
+		t.Fatal("missing duplicate receipt")
 	}
 	packet[len(packet)-1] ^= 1
 	for _, bad := range [][]byte{packet, packet[:50], transfer(t, "../bad.jpg"), transfer(t, "WB/bad.exe")} {
@@ -59,5 +69,11 @@ func TestBackup(t *testing.T) {
 	folders, _ := os.ReadDir(root)
 	if len(folders) != 1 {
 		t.Fatal("partial transfer left behind")
+	}
+}
+
+func TestManilaDate(t *testing.T) {
+	if uploadStamp(time.Date(2026, 12, 31, 16, 0, 1, 0, time.UTC)) != "2027-01-01_00-00-01_PHT" {
+		t.Fatal("wrong Philippine date")
 	}
 }

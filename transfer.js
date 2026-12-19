@@ -105,7 +105,7 @@ const pcTransfer=(()=>{
    if(!body){msg.textContent='Encryption failed. Use the HTTPS app and check available storage.';return}
    if(err.message==='400'||err.message==='409'){msg.textContent=err.message==='409'?'PC busy. Retry after the current transfer.':'PC rejected the file. Check the pairing code and PC storage.';return}
    msg.textContent='Upload not confirmed. Check the PC, Wi-Fi and firewall. If your browser blocks direct upload, use the encrypted file below.'
-   $('savePG').href=URL.createObjectURL(body);$('pcURL').textContent=url;$('manualPC').hidden=false
+   $('savePG').download='ParcelGuard-Exported-'+fileStamp()+'.pg';$('savePG').href=URL.createObjectURL(body);$('pcURL').textContent=url;$('manualPC').hidden=false
   }finally{
    if(job===currentJob){bar.hidden=true;send.disabled=ip.disabled=code.disabled=$('pairScan').disabled=false}
   }

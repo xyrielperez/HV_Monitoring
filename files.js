@@ -36,14 +36,14 @@
  }
  function contents(p,root){
   const entries=[]
-  const details=['Waybill number: '+p.way,'Receiver: '+(p.owner||''),'Address: '+(p.address||''),
+  const details=['Waybill number: '+p.way,'First recorded: '+stamp(p.events[p.events.length-1].time)+' PHT','Receiver: '+(p.owner||''),'Address: '+(p.address||''),
    'Description: '+(p.desc||''),'Declared value: '+(p.amount==null?'':money(p.amount)),'','Tracking history (newest first)']
   for(const event of p.events){
    details.push('',stamp(event.time)+' PHT · '+event.status,'Hub: '+(event.place||''),'Notes: '+(event.note||''))
    function add(blob,time,lines){
     const video=blob.type.startsWith('video/')
     const ext=video?(blob.type.includes('mp4')?'mp4':'webm'):'jpg'
-    const name=root+'-'+time+'-'+(entries.length+1)+'.'+ext
+    const name=root+'-'+fileStamp(time)+'-'+(entries.length+1)+'.'+ext
     entries.push({root,blob,name,time,status:event.status,video})
     details.push('File: '+name,...(lines||[]))
    }
@@ -131,7 +131,7 @@
    const blob=await archive(items,id)
    if(id!==generation)return
    const a=document.createElement('a')
-   a.href=URL.createObjectURL(blob);a.download=folder+'.zip';a.textContent='Save '+a.download
+   a.href=URL.createObjectURL(blob);a.download=folder+'-Exported-'+fileStamp()+'.zip';a.textContent='Save '+a.download
    status.replaceChildren(a);a.click()
    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000)
   }catch(err){if(id===generation)status.textContent='Unable to create ZIP. Download files individually.'}
@@ -173,8 +173,8 @@
    status.textContent='Packing '+entries.length+' files…'
    const blob=await archive(entries,id,n=>{bar.value=n})
    if(id!==generation)return
-   const date=new Date(Date.now()+28800000).toISOString().slice(0,10)
-   save.download=(demo?'Demo-':'')+'High-Value-Parcels-'+date+'.zip'
+   const date=fileStamp()
+   save.download=(demo?'Demo-':'')+'High-Value-Parcels-Exported-'+date+'.zip'
    save.href=URL.createObjectURL(blob);save.hidden=false
    status.textContent=parcels.length+' folders · '+entries.length+' files · '+(blob.size/1048576).toFixed(2)+' MB. If the download does not start, tap Save ZIP.'
    if(toPC){

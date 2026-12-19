@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="8"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-build="9"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
@@ -42,9 +42,9 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 8, check for updates">v8</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export all ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 9, check for updates">v9</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export all ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
 <div class="cards" id="cards"></div>
-<div class="row between" style="margin-bottom:16px"><button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip" download>Windows receiver ↓</a></div>
+<div class="row between" style="margin-bottom:16px"><button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip?v=9" download>Windows receiver ↓</a></div>
 <small id="emptyPC" hidden style="margin-bottom:12px">PC upload needs a parcel in this register. If your records are in the installed app, open it from your home screen and check for updates there.</small>
 <p id="result" role="status"></p><section class="panel"><div class="toolbar row between"><h2>Parcel register</h2><div class="row"><div class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Search parcels" placeholder="Search waybill, owner, address…"></div><select id="filter" aria-label="Filter by status"></select></div></div>
 <div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -85,7 +85,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v8</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v9</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
@@ -131,6 +131,7 @@ const statuses=['Received','In transit','Delivered','On hold','Dispatched','Pend
 for(const s of ['All statuses',...statuses])$('filter').add(new Option(s,s))
 statuses.forEach(s=>f.status.add(new Option(s,s)))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const fileStamp=(time=Date.now())=>new Date(time+8*3600000).toISOString().slice(0,19).replace('T','_').replaceAll(':','-')+'_PHT'
 const money=n=>n==null?'—':'₱'+(n/100).toLocaleString('en-PH',{minimumFractionDigits:n%100?2:0})
 const stamp=t=>new Date(t).toLocaleString('en-US',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'})
 const tag=s=>'<span class="tag '+colors[statuses.indexOf(s)]+'">'+s+'</span>'
@@ -181,7 +182,7 @@ function gallery(items){
  return items.map((item,i)=>{
  const url=URL.createObjectURL(item.blob);urls.push(url)
  const video=item.blob.type.startsWith('video'),ext=video?(item.blob.type.includes('mp4')?'mp4':'webm'):'jpg'
- return '<figure>'+(video?'<video controls playsinline src="'+url+'"></video>':'<img alt="Parcel evidence" src="'+url+'">')+'<small>'+esc(item.lines.join(' · '))+'</small><div class="row between"><a href="'+url+'" download="parcel-'+item.time+'.'+ext+'">Download '+ext.toUpperCase()+'</a>'+(items===clips?'<button type="button" data-remove="'+i+'">Remove</button>':'')+'</div></figure>'
+ return '<figure>'+(video?'<video controls playsinline src="'+url+'"></video>':'<img alt="Parcel evidence" src="'+url+'">')+'<small>'+esc(item.lines.join(' · '))+'</small><div class="row between"><a href="'+url+'" download="parcel-'+fileStamp(item.time)+'-'+(i+1)+'.'+ext+'">Download '+ext.toUpperCase()+'</a>'+(items===clips?'<button type="button" data-remove="'+i+'">Remove</button>':'')+'</div></figure>'
  }).join('')
 }
 function review(){$('captures').innerHTML=gallery(clips)}

@@ -17,8 +17,10 @@ ParcelGuard receiver for Windows x64
    included, even if a search or filter is active. Demo mode sends demo data.
 6. Wait for confirmation and check the PC console. In Windows File Explorer
    enter %USERPROFILE%\HV Monitoring in the address bar. Each dated snapshot
-   has Backup.zip and extracted waybill folders. Identical ZIPs reuse their
-   snapshot. Free space for both the ZIP and extracted files is needed.
+   contains Uploaded-YYYY-MM-DD_HH-MM-SS_PHT.zip and extracted waybill
+   folders. The receiver uses the PC clock in Philippine time. Uploads.txt
+   records each successful upload, including repeats of the same ZIP.
+   Identical ZIPs reuse the original snapshot and its filename. Free space for both the ZIP and extracted files is needed.
    The phone keeps its records. ZIP and extracted copies are unencrypted
    on disk. Keep the PC account and folder private.
 7. Close the console to stop receiving and invalidate the session code.
