@@ -147,8 +147,11 @@
    save.removeAttribute('href')
   }
  }
- $('download').onclick=async()=>{
+ $('download').onclick=()=>exportAll(false)
+ $('sendPC').onclick=()=>exportAll(true)
+ async function exportAll(toPC){
   if(!data.length||bulk.open)return
+  $('pairPanel').hidden=true
   const parcels=data.slice(),id=++generation
   const entries=[],used=new Set()
   status.textContent='Preparing '+parcels.length+' folders…'
@@ -174,7 +177,10 @@
    save.download=(demo?'Demo-':'')+'High-Value-Parcels-'+date+'.zip'
    save.href=URL.createObjectURL(blob);save.hidden=false
    status.textContent=parcels.length+' folders · '+entries.length+' files · '+(blob.size/1048576).toFixed(2)+' MB. If the download does not start, tap Save ZIP.'
-   save.click()
+   if(toPC){
+    status.textContent=parcels.length+' folders ready to send.'
+    pcTransfer(blob)
+   }else save.click()
   }catch(error){
    if(id===generation)status.textContent='Could not create the full ZIP. Check device space. For archives near 4 GB or 65,535 files, download individual folders in File manager.'
   }finally{

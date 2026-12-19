@@ -44,6 +44,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
 <div class="row between"><div><h1>High-value parcels</h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export all ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
 <div class="cards" id="cards"></div>
+<div class="row between" style="margin-bottom:16px"><button id="sendPC" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip" download>Windows receiver ↓</a></div>
 <p id="result" role="status"></p><section class="panel"><div class="toolbar row between"><h2>Parcel register</h2><div class="row"><div class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Search parcels" placeholder="Search waybill, owner, address…"></div><select id="filter" aria-label="Filter by status"></select></div></div>
 <div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="blank" class="empty" hidden></div>
@@ -54,6 +55,16 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p id="bulkStatus" role="status"></p>
 <progress id="bulkProgress" style="width:100%"></progress>
 <p style="margin:12px 0">This ZIP contains receiver details and evidence. Store it privately.</p>
+<section hidden id="pairPanel">
+<hr><h2>Send to Windows</h2>
+<p>Run ParcelGuard.exe on the same private Wi-Fi. Scan the QR shown on the PC or enter its details below.</p>
+<button id="pairScan">Scan PC QR</button><input type="file" accept="image/*" capture="environment" hidden id="pairImage">
+<label>PC address<input id="pcIP" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off"></label>
+<label>Pairing code<input id="pcCode" type="password" autocomplete="off" placeholder="From the receiver window"></label>
+<button id="sendNow" class="primary">Upload all parcels</button>
+<p id="pcMessage" role="status"></p>
+<div hidden id="manualPC"><a id="savePG" download="ParcelGuard.pg">Save encrypted transfer file</a>
+<p>Open <b id="pcURL"></b> in the phone browser, choose the saved .pg file and upload. Check the PC window for confirmation. Keep the receiver running.</p></div><hr></section>
 <div class="row between"><button id="closeBulk">Cancel</button><a hidden id="saveBulk" style="color:#007d70;font-weight:bold">Save ZIP</a></div></dialog>
 <dialog id="manager">
 <div class="row between"><h2>File manager</h2><button class="close" id="closeFiles" aria-label="Close file manager">✕</button></div>
@@ -73,7 +84,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v6</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v7</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
@@ -144,7 +155,7 @@ $('rows').innerHTML=shown.slice(start,start+8).map((p,i)=>{const e=p.events[0], 
 $('blank').hidden=!!shown.length
 $('blank').innerHTML=data.length?'<h2>No matching parcels</h2><button onclick="reset();render()">Clear filters</button>':'<h2>Your register is empty</h2><p>Add the first waybill to start tracking a parcel.</p><button class="primary" onclick="edit()">Add parcel</button>'
 $('count').textContent=shown.length?(start+1)+'–'+Math.min(start+8,shown.length)+' of '+shown.length+' parcels':'0 parcels'
-$('prev').disabled=!page;$('next').disabled=start+8>=shown.length;$('page').textContent=page+1;$('download').disabled=!data.length
+$('prev').disabled=!page;$('next').disabled=start+8>=shown.length;$('page').textContent=page+1;$('sendPC').disabled=$('download').disabled=!data.length
 }
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
 $('filter').onchange=$('query').oninput=()=>{page=0;render()}
@@ -304,4 +315,4 @@ tx.oncomplete=()=>{$('save').disabled=false;if(updated){$('modal').close();reset
 tx.onabort=()=>{$('save').disabled=false;$('error').textContent='Save failed. Check available browser storage.'}
 }catch{$('error').textContent='Unable to save. Check browser storage or try a smaller JPEG photo.';$('save').disabled=false}
 }
-</script><script src="import.js"></script><script src="mobile.js"></script><script src="files.js"></script><script src="vendor/scan/zxing.min.js"></script><script src="vendor/scan/tesseract.min.js"></script><script src="scan.js"></script></html>
+</script><script src="import.js"></script><script src="mobile.js"></script><script src="transfer.js"></script><script src="files.js"></script><script src="vendor/scan/zxing.min.js"></script><script src="vendor/scan/tesseract.min.js"></script><script src="scan.js"></script></html>
