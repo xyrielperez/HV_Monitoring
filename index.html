@@ -23,11 +23,25 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 #deviceInfo p{margin:12px 0}
 #offlineState{color:#78ead2}
 @media(max-width:550px){header .wrap{gap:3px;position:relative;padding-bottom:15px}header .row{gap:5px}#offlineState{position:absolute;bottom:3px;left:0}.mode{padding:8px 6px;font-size:11px}.brand{font-size:16px;gap:4px}.brand svg{width:25px}.actions{width:100%}.actions button{flex:auto}button,input,textarea,select{max-width:100%}input,textarea,select{font-size:16px}#camera button{font-size:12px}}
+#manager{width:min(850px,96%);padding:18px}
+#manager a{color:#007d70;font-weight:600}
+#folderSearch{width:100%;margin:12px 0}
+#folders,#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin-top:12px}
+#folders button{text-align:left;justify-content:start;overflow-wrap:anywhere}
+#folders svg{color:#007d70;width:28px;height:28px}
+#folders small{font-weight:400}
+#tiles figure{margin:0;padding:10px;border:1px solid #d7deea;border-radius:10px;overflow-wrap:anywhere}
+#tiles img,#tiles video{display:block;height:210px;object-fit:contain;background:#112540;margin-bottom:10px}
+#folderName{overflow-wrap:anywhere}
+#folderInfo{margin:15px 0}
+#fullPhoto{width:min(980px,98%);padding:10px}
+#fullPhoto img{max-width:100%;max-height:78dvh;display:block;margin:auto}
+@media(max-width:550px){.actions button{flex:1 1 44%}}
 </style>
 <header><div class="wrap row between"><div class="brand"><i data-i="box"></i>ParcelGuard</div><div class="row"><span id="offlineState" style="font-size:11px">Preparing offline…</span><button class="mode" id="device">Install app</button><button class="mode" id="mode"></button></div></div></header>
 <main class="wrap">
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div><h1>High-value parcels</h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export CSV</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="row between"><div><h1>High-value parcels</h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export CSV</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
 <div class="cards" id="cards"></div>
 <p id="result" role="status"></p><section class="panel"><div class="toolbar row between"><h2>Parcel register</h2><div class="row"><div class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Search parcels" placeholder="Search waybill, owner, address…"></div><select id="filter" aria-label="Filter by status"></select></div></div>
 <div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -35,6 +49,17 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <div class="foot row between"><span id="count"></span><div class="row"><button aria-label="Previous page" id="prev">‹</button><span id="page"></span><button aria-label="Next page" id="next">›</button></div></div></section>
 <small style="margin-top:15px">Stored on this device · No cloud backup · Times shown in Manila (PHT) · CSV includes filtered records without media.</small>
 </main>
+<dialog id="manager">
+<div class="row between"><h2>File manager</h2><button class="close" id="closeFiles" aria-label="Close file manager">✕</button></div>
+<div id="directory"><p>One folder per waybill on this device. Download a ZIP to keep a separate copy.</p>
+<input id="folderSearch" type="search" placeholder="Search waybill or owner" aria-label="Search waybill folders">
+<div class="row between"><small id="folderCount"></small><label class="row" style="margin:0"><input type="checkbox" id="withFiles">With files only</label></div>
+<div id="folders"></div></div>
+<div id="folderInfo" hidden>
+<div class="row between"><button id="backFiles">‹ All folders</button><button id="zipFiles" class="primary">Download ZIP</button></div>
+<h2 id="folderName" style="margin-top:15px"></h2><p id="fileCount"></p><div id="zipStatus" role="status"></div><div id="tiles"></div>
+</div></dialog>
+<dialog id="fullPhoto"><div class="row between"><a id="photoLink">Download photo</a><button id="closePhoto">Close</button></div><img alt="Full parcel photo" id="bigPhoto"></dialog>
 <dialog id="deviceInfo">
 <div class="row between"><h2>ParcelGuard on this device</h2><button onclick="$('deviceInfo').close()" aria-label="Close">×</button></div>
 <div id="instructions">
@@ -269,4 +294,4 @@ $('download').onclick=()=>{
 const lines=[['Waybill Number','Name of the Owner','Address'],...shown.map(p=>[p.way,p.owner||'',p.address||''])]
 const csv=lines.map(row=>row.map(s=>'"'+s.replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=key()+'-parcels.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-</script><script src="import.js"></script><script src="mobile.js"></script></html>
+</script><script src="import.js"></script><script src="mobile.js"></script><script src="files.js"></script></html>
