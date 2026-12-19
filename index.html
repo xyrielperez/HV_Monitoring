@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172843;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#112540;color:white}.wrap{width:min(1200px,93%);margin:auto}.row,button,.brand,.tag{display:flex;align-items:center;gap:10px}.between{justify-content:space-between;flex-wrap:wrap}header .wrap{min-height:74px}.brand{font-size:21px;letter-spacing:-.7px;font-weight:750}.brand svg{color:#54e2c2;width:34px;height:34px}svg{width:18px;height:18px;flex:none}button,input,select,textarea{font:inherit;border:1px solid #d7deea;border-radius:8px;background:white;color:inherit;padding:10px 14px}button{cursor:pointer;font-weight:600;justify-content:center}button:hover{filter:brightness(.95);border-color:#86a2b9}button:disabled{opacity:.45;cursor:default}.primary{background:#007d70;color:white;border-color:transparent}.mode{background:#203856;color:white;border-color:#40526b;font-size:13px}main{padding:34px 0}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}small,.muted,p{color:#66758b}small{display:block;font-size:12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}.panel,.card,dialog{background:white;border:1px solid #e0e6ef;border-radius:14px;box-shadow:0 3px 6px #10254404}.card{display:block;text-align:left;padding:19px;font-weight:500;color:#55647b}.card strong{display:block;font-size:28px;color:#132741;letter-spacing:-.8px;margin-top:7px}.icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px}.blue{background:#eaf1ff;color:#3065ce}.green{background:#def7ef;color:#087561}.orange{background:#fff2dc;color:#a76108}.red{background:#ffe8ea;color:#bd374c}.panel{overflow:hidden}.toolbar{padding:20px}.search{position:relative;flex:1}.search svg{position:absolute;top:12px;left:12px;color:#8493a6}.search input{width:100%;padding-left:39px;min-width:260px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:17px 19px;border-block:1px solid #e8edf4}th{font-size:11px;text-transform:uppercase;letter-spacing:.65px;background:#f8fafd;color:#607089}tbody tr{cursor:pointer}tbody tr:hover{background:#f6fbfb}.way{color:#125c68;border:none;padding:0;background:transparent}.desc{max-width:245px;overflow:hidden;text-overflow:ellipsis}.tag{display:inline-flex;gap:6px;padding:4px 10px;border-radius:30px;font-size:12px;font-weight:600}.tag:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.foot{padding:14px 20px;color:#63728a;font-size:13px}.foot button{padding:6px}.empty{text-align:center;padding:55px 10px}.empty button{margin:16px auto}.notice{padding:10px 16px;border-radius:8px;margin-bottom:18px}dialog{width:min(520px,95%);padding:24px;color:inherit;max-height:92vh;overflow:auto}dialog::backdrop{background:#091b3666}label{display:block;font-weight:600;margin:14px 0;font-size:13px}label>*{display:block;width:100%;margin-top:5px;font-weight:400}textarea{resize:vertical}.close{border:none;padding:4px}.event{border-left:2px solid #8dd5cb;padding:0 12px 18px;overflow-wrap:anywhere}.event img,#preview{max-width:100%;border-radius:8px;margin-top:8px}dialog p,dialog h2{overflow-wrap:anywhere}hr{border:none;border-top:1px solid #e4eaf1;margin:20px 0}#error{color:#b42c42}input:focus,textarea:focus,select:focus{outline:2px solid #50bcaf} 
@@ -18,8 +19,12 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 #importer a{color:#007d70}
 .actions{flex-wrap:wrap}
 @media(max-width:550px){.actions button{font-size:12px;padding:9px 8px;gap:4px}}
+[hidden]{display:none!important}
+#deviceInfo p{margin:12px 0}
+#offlineState{color:#78ead2}
+@media(max-width:550px){header .wrap{gap:3px;position:relative;padding-bottom:15px}header .row{gap:5px}#offlineState{position:absolute;bottom:3px;left:0}.mode{padding:8px 6px;font-size:11px}.brand{font-size:16px;gap:4px}.brand svg{width:25px}.actions{width:100%}.actions button{flex:auto}button,input,textarea,select{max-width:100%}input,textarea,select{font-size:16px}#camera button{font-size:12px}}
 </style>
-<header><div class="wrap row between"><div class="brand"><i data-i="box"></i>ParcelGuard</div><div class="row"><small style="color:#c0cde1">Local browser storage</small><button class="mode" id="mode"></button></div></div></header>
+<header><div class="wrap row between"><div class="brand"><i data-i="box"></i>ParcelGuard</div><div class="row"><span id="offlineState" style="font-size:11px">Preparing offline…</span><button class="mode" id="device">Install app</button><button class="mode" id="mode"></button></div></div></header>
 <main class="wrap">
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
 <div class="row between"><div><h1>High-value parcels</h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export CSV</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
@@ -28,8 +33,20 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="blank" class="empty" hidden></div>
 <div class="foot row between"><span id="count"></span><div class="row"><button aria-label="Previous page" id="prev">‹</button><span id="page"></span><button aria-label="Next page" id="next">›</button></div></div></section>
-<small style="margin-top:15px">Stored only in this browser · Times shown in Manila (PHT) · CSV includes filtered records without media.</small>
+<small style="margin-top:15px">Stored on this device · No cloud backup · Times shown in Manila (PHT) · CSV includes filtered records without media.</small>
 </main>
+<dialog id="deviceInfo">
+<div class="row between"><h2>ParcelGuard on this device</h2><button onclick="$('deviceInfo').close()" aria-label="Close">×</button></div>
+<div id="instructions">
+<p><b>Android</b> · In Chrome, use Install app below if available, or open ⋮ → Add to Home screen → Install.</p>
+<p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
+<p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
+<button id="installApp" class="primary" hidden>Install app</button></div>
+<hr><h2>Device storage</h2>
+<p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
+<p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
+<p>Download important media from tracking history. CSV saves only waybill numbers, owner names and addresses.</p>
+</dialog>
 <dialog id="modal"><div class="row between"><h2 id="title"></h2><button class="close" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="detail"></div>
 <form id="form">
 <div id="newFields"><label>Waybill number<input name="way" required maxlength="70" pattern=".*\S.*"></label><label>Name of the Owner<input name="owner" maxlength="200"></label><label>Address<textarea name="address" maxlength="500"></textarea></label><details><summary>Optional parcel details</summary><label>Parcel description<textarea name="desc" maxlength="500"></textarea></label><label>Declared value (₱)<input name="amount" type="number" step=".01" min=".01" max="99999999999"></label></details></div>
@@ -250,4 +267,4 @@ $('download').onclick=()=>{
 const lines=[['Waybill Number','Name of the Owner','Address'],...shown.map(p=>[p.way,p.owner||'',p.address||''])]
 const csv=lines.map(row=>row.map(s=>'"'+s.replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=key()+'-parcels.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-</script><script src="import.js"></script></html>
+</script><script src="import.js"></script><script src="mobile.js"></script></html>

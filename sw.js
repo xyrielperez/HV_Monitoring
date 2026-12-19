@@ -1,0 +1,17 @@
+const prefix='parcelguard-shell-',cacheName=prefix+'1'
+const files=['./','./index.html','./import.js','./mobile.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./vendor/xlsx.full.min.js','./Waybill-template.xlsx']
+self.addEventListener('install',event=>event.waitUntil(
+ caches.open(cacheName).then(cache=>cache.addAll(files.map(path=>new Request(new URL(path,self.location),{cache:'reload'}))))
+))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==cacheName)await caches.delete(name)
+ await self.clients.claim()
+})()))
+self.addEventListener('fetch',event=>{
+ const req=event.request
+ if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return
+ event.respondWith((async()=>{
+  const cache=await caches.open(cacheName)
+  return await cache.match(req,{ignoreSearch:true})||fetch(req)
+ })())
+})
