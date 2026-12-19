@@ -32,8 +32,45 @@
  $('commit').addEventListener('click',persist)
  update()
  if('serviceWorker' in navigator&&location.protocol!=='file:'){
-  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
-   $('offlineState').textContent='Ready offline'
+  const sw=navigator.serviceWorker
+  const status=$('updateStatus'),button=$('checkUpdate')
+  let controller=sw.controller
+  function available(){
+   $('upgradeBanner').hidden=false
+   status.textContent='Update ready. Close this panel and tap Reload app.'
+   $('offlineState').textContent='Update ready'
+  }
+  sw.addEventListener('controllerchange',()=>{
+   if(controller&&controller!==sw.controller)available()
+   controller=sw.controller
+  })
+  const registration=sw.register('./sw.js',{updateViaCache:'none'})
+  registration.then(()=>sw.ready).then(()=>{
+   if($('upgradeBanner').hidden)$('offlineState').textContent='Ready offline'
   }).catch(()=>{$('offlineState').textContent='Offline setup failed. Reconnect and reload.'})
- }else $('offlineState').textContent='Open the HTTPS site to enable offline installation.'
+  async function check(){
+   if(button.disabled)return
+   button.disabled=true
+   status.textContent='Checking for updates…'
+   try{
+    const reg=await registration
+    await reg.update()
+    if(!$('upgradeBanner').hidden)return available()
+    const worker=reg.installing||reg.waiting
+    if(!worker){status.textContent='Up to date.';return}
+    status.textContent='Downloading update…'
+    worker.addEventListener('statechange',()=>{
+     if(worker.state==='activated')available()
+     if(worker.state==='redundant')status.textContent='Update failed. Reconnect and try again.'
+    })
+   }catch{status.textContent='Unable to check. Connect to the internet and try again.'}
+   finally{button.disabled=false}
+  }
+  button.onclick=check
+  window.addEventListener('online',check)
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)check()})
+ }else{
+  $('checkUpdate').hidden=true
+  $('offlineState').textContent='Open the HTTPS site to enable offline installation.'
+ }
 })()

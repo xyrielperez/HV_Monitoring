@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Update ParcelGuard</title>
+<style>
+body{background:#112540;color:#172843;font:16px/1.5 system-ui;margin:0;padding:6vh 5%}
+main{background:white;max-width:420px;margin:auto;padding:24px;border-radius:18px}
+h1{font-size:24px}button,a{display:inline-block;border:none;color:white;background:#007d70;padding:12px 16px;border-radius:9px;text-decoration:none;font:inherit}
+[hidden]{display:none}small{display:block;color:#52647b;margin-top:22px}
+</style>
+<main><h1>Update ParcelGuard</h1>
+<p id="status" role="status">Downloading the latest app and scanner. Stay online until the update finishes.</p>
+<a href="./" hidden id="openApp">Open ParcelGuard</a>
+<button hidden id="retry" onclick="location.reload()">Try again</button>
+<small>This updates the app files in this browser. Your waybills, photos and videos stay on this device. If you use the home screen app, close and reopen it while online.</small></main>
+<script>
+(async()=>{
+ const status=document.getElementById('status')
+ try{
+  const sw=navigator.serviceWorker
+  const reg=await sw.register('./sw.js',{updateViaCache:'none'})
+  if(!reg.installing)await reg.update()
+  for(let i=0;i<180;i++){
+   if(reg.active?.state==='activated'&&!reg.installing&&!reg.waiting&&sw.controller===reg.active){
+    const response=await fetch('./index.html')
+    if((await response.text()).includes('id="checkUpdate"')){
+     status.textContent='Update ready. Open Add Parcel to use Scan waybill.'
+     document.getElementById('openApp').hidden=false
+     return
+    }
+   }
+   await new Promise(r=>setTimeout(r,500))
+  }
+  throw Error()
+ }catch{
+  status.textContent='Could not verify the update. Check your connection and retry in Safari or Chrome. Keep your site data.'
+  document.getElementById('retry').hidden=false
+ }
+})()
+</script></html>
