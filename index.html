@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-build="8"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
@@ -42,9 +42,10 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div><h1>High-value parcels</h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export all ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 8, check for updates">v8</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export all ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
 <div class="cards" id="cards"></div>
-<div class="row between" style="margin-bottom:16px"><button id="sendPC" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip" download>Windows receiver ↓</a></div>
+<div class="row between" style="margin-bottom:16px"><button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip" download>Windows receiver ↓</a></div>
+<small id="emptyPC" hidden style="margin-bottom:12px">PC upload needs a parcel in this register. If your records are in the installed app, open it from your home screen and check for updates there.</small>
 <p id="result" role="status"></p><section class="panel"><div class="toolbar row between"><h2>Parcel register</h2><div class="row"><div class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Search parcels" placeholder="Search waybill, owner, address…"></div><select id="filter" aria-label="Filter by status"></select></div></div>
 <div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="blank" class="empty" hidden></div>
@@ -84,7 +85,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v7</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v8</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
@@ -145,6 +146,7 @@ r.onsuccess=()=>{if(k!==key())return;data=r.result??(demo?samples():[]);render()
 function reset(){page=0;$('query').value='';$('filter').selectedIndex=0}
 $('mode').onclick=()=>{demo=!demo;$('result').textContent='';reset();load()}
 function render(){
+$('emptyPC').hidden=!!data.length
 $('mode').textContent=demo?'My register':'View demo';$('demo').hidden=!demo
 const num=s=>data.filter(p=>p.events[0].status===s).length
 $('cards').innerHTML=[['Total parcels',data.length,'box','blue'],['Delivered',num('Delivered'),'box','green'],['In transit',num('In transit'),'truck','orange'],['On hold',num('On hold'),'alert','red']].map(([name,n,i,c])=>'<div class="card"><div class="row between">'+name+'<span class="icon '+c+'">'+icon(i)+'</span></div><strong>'+n+'</strong></div>').join('')

@@ -18,6 +18,7 @@
   }catch{$('usage').textContent='Storage estimate unavailable.'}
  }
  $('device').onclick=()=>{update();$('deviceInfo').showModal()}
+ $('versionInfo').onclick=()=>$('device').click()
  $('protect').onclick=async()=>{await persist();await update();if(!$('protect').hidden)$('protect').textContent='Persistence unavailable · Retry'}
  $('installApp').onclick=async()=>{
   const pending=promptEvent
@@ -34,41 +35,64 @@
  if('serviceWorker' in navigator&&location.protocol!=='file:'){
   const sw=navigator.serviceWorker
   const status=$('updateStatus'),button=$('checkUpdate')
-  let controller=sw.controller
-  function available(){
-   $('upgradeBanner').hidden=false
-   status.textContent='Update ready. Close this panel and tap Reload app.'
-   $('offlineState').textContent='Update ready'
+  const build=Number(document.documentElement.dataset.build)
+  const report=async()=>{
+   const worker=sw.controller
+   if(!worker)return null
+   return new Promise(resolve=>{
+    const channel=new MessageChannel()
+    const timer=setTimeout(()=>{channel.port1.close();resolve(null)},2500)
+    channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data)}
+    worker.postMessage('version',[channel.port2])
+   })
   }
-  sw.addEventListener('controllerchange',()=>{
-   if(controller&&controller!==sw.controller)available()
-   controller=sw.controller
+  async function refresh(){
+   const info=await report()
+   if(!info)return false
+   if(info.build!==build){
+    $('upgradeBanner').hidden=false
+    $('offlineState').textContent='Update ready'
+    status.textContent='Save your work, close this panel and tap Reload app.'
+   }else{
+    $('offlineState').textContent=info.complete?'Ready offline':'Scanner download pending'
+    if(typeof pcTransfer!=='function'||!$('sendPC').onclick){
+     status.textContent='Transfer files incomplete. Open the mobile update link.'
+     return false
+    }
+    status.textContent='Version '+build+' loaded · PC transfer available.'
+   }
+   return true
+  }
+  const registration=sw.register('./sw.js?release='+build,{updateViaCache:'none'})
+  sw.addEventListener('controllerchange',refresh)
+  sw.addEventListener('message',e=>{if(e.data==='offline-status')refresh()})
+  registration.then(()=>sw.ready).then(refresh).catch(()=>{
+   $('offlineState').textContent='Offline setup failed'
   })
-  const registration=sw.register('./sw.js',{updateViaCache:'none'})
-  registration.then(()=>sw.ready).then(()=>{
-   if($('upgradeBanner').hidden)$('offlineState').textContent='Ready offline'
-  }).catch(()=>{$('offlineState').textContent='Offline setup failed. Reconnect and reload.'})
   async function check(){
    if(button.disabled)return
    button.disabled=true
    status.textContent='Checking for updates…'
    try{
     const reg=await registration
-    await reg.update()
-    if(!$('upgradeBanner').hidden)return available()
-    const worker=reg.installing||reg.waiting
-    if(!worker){status.textContent='Up to date.';return}
-    status.textContent='Downloading update…'
-    worker.addEventListener('statechange',()=>{
-     if(worker.state==='activated')available()
-     if(worker.state==='redundant')status.textContent='Update failed. Reconnect and try again.'
-    })
-   }catch{status.textContent='Unable to check. Connect to the internet and try again.'}
+    const response=await fetch('./release.json?t='+Date.now(),{cache:'no-store'})
+    if(!response.ok)throw Error()
+    const latest=(await response.json()).build
+    if(!Number.isInteger(latest))throw Error()
+    if(latest>build){
+     status.textContent='Downloading version '+latest+'…'
+     await sw.register('./sw.js?release='+latest,{updateViaCache:'none'})
+    }else await reg.update()
+    if(!await refresh())throw Error()
+    if(latest>build&&$('upgradeBanner').hidden)status.textContent='Downloading update. Watch for Reload app.'
+    sw.controller?.postMessage('retry')
+   }catch{status.textContent='Could not verify the latest version. Check your connection and retry.'}
    finally{button.disabled=false}
   }
   button.onclick=check
   window.addEventListener('online',check)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)check()})
+  if(navigator.onLine)check()
  }else{
   $('checkUpdate').hidden=true
   $('offlineState').textContent='Open the HTTPS site to enable offline installation.'

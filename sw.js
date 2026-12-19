@@ -1,21 +1,59 @@
-const prefix='parcelguard-shell-',cacheName=prefix+'7'
-const files=['./','./index.html','./import.js','./mobile.js','./files.js','./transfer.js','./scan.js','./vendor/scan/zxing.min.js','./vendor/scan/tesseract.min.js','./vendor/scan/worker.min.js','./vendor/scan/tesseract-core-lstm.wasm.js','./vendor/scan/eng.traineddata.gz','./manifest.webmanifest','./icon-192.png','./icon-512.png','./vendor/xlsx.full.min.js','./Waybill-template.xlsx']
-self.addEventListener('install',event=>event.waitUntil(
- caches.open(cacheName).then(cache=>cache.addAll(files.map(path=>{
-   const url=new URL(path,self.location)
-   url.searchParams.set('build',cacheName)
-   return new Request(url,{cache:'reload'})
- }))).then(()=>self.skipWaiting())
-))
-self.addEventListener('activate',event=>event.waitUntil((async()=>{
- for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==cacheName)await caches.delete(name)
- await self.clients.claim()
+const build=8
+const prefix='parcelguard-shell-',cacheName=prefix+build
+const core=['index.html','import.js','mobile.js','files.js','transfer.js','scan.js','manifest.webmanifest','icon-192.png','icon-512.png','Waybill-template.xlsx']
+const extras=['vendor/xlsx.full.min.js','vendor/scan/zxing.min.js','vendor/scan/tesseract.min.js','vendor/scan/worker.min.js','vendor/scan/tesseract-core-lstm.wasm.js','vendor/scan/eng.traineddata.gz']
+const url=path=>new URL(path,self.location).href
+async function download(cache,path){
+ const response=await fetch(url(path)+'?build='+build,{cache:'reload'})
+ if(!response.ok)throw Error(path)
+ if(path==='index.html'&&!(await response.clone().text()).includes('data-build="'+build+'"'))throw Error('Stale dashboard')
+ await cache.put(url(path),response)
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(cacheName)
+ await Promise.all(core.map(path=>download(cache,path)))
+ await self.skipWaiting()
 })()))
+let pending
+async function complete(cache){
+ return (await Promise.all(extras.map(path=>cache.match(url(path))))).every(Boolean)
+}
+function fill(){
+ if(pending)return pending
+ pending=(async()=>{
+  const cache=await caches.open(cacheName)
+  const previous=(await caches.keys()).filter(n=>n.startsWith(prefix)&&n!==cacheName)
+  await Promise.allSettled(extras.map(async path=>{
+   if(await cache.match(url(path)))return
+   // The scanner and spreadsheet libraries are unchanged since version 4.
+   for(const name of previous){
+    const saved=await caches.match(url(path),{cacheName:name,ignoreSearch:true})
+    if(saved){await cache.put(url(path),saved);return}
+   }
+   await download(cache,path)
+  }))
+  if(await complete(cache))for(const name of previous)await caches.delete(name)
+  for(const client of await self.clients.matchAll())client.postMessage('offline-status')
+ })().finally(()=>{pending=null})
+ return pending
+}
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await self.clients.claim()
+ await fill()
+})()))
+self.addEventListener('message',event=>{
+ if(event.data==='version')event.waitUntil((async()=>{
+  event.ports[0].postMessage({build,complete:await complete(await caches.open(cacheName))})
+ })())
+ if(event.data==='retry')event.waitUntil(fill())
+})
 self.addEventListener('fetch',event=>{
  const req=event.request
  if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return
+ const path=req.url.slice(self.registration.scope.length).split('?')[0]||'index.html'
+ if(!core.includes(path)&&!extras.includes(path))return
  event.respondWith((async()=>{
   const cache=await caches.open(cacheName)
-  return await cache.match(req,{ignoreSearch:true})||fetch(req)
+  return await cache.match(url(path))||fetch(req)
  })())
 })

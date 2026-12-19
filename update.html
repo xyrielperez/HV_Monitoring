@@ -8,22 +8,23 @@ h1{font-size:24px}button,a{display:inline-block;border:none;color:white;backgrou
 [hidden]{display:none}small{display:block;color:#52647b;margin-top:22px}
 </style>
 <main><h1>Update ParcelGuard</h1>
-<p id="status" role="status">Downloading the latest app and Windows transfer tools. Stay online until the update finishes.</p>
+<p id="status" role="status">Checking the dashboard and PC transfer files. Stay online.</p>
 <a href="./" hidden id="openApp">Open ParcelGuard</a>
 <button hidden id="retry" onclick="location.reload()">Try again</button>
-<small>This updates the app files in this browser. Your waybills, photos and videos stay on this device. If you use the home screen app, close and reopen it while online.</small></main>
+<small>This updates the app files in this browser. Your waybills, photos and videos stay on this device. If you use the home screen app, open it online and tap Storage → Check for updates, then Reload app. Look for the version badge beside High-value parcels.</small></main>
 <script>
 (async()=>{
  const status=document.getElementById('status')
  try{
   const sw=navigator.serviceWorker
-  const reg=await sw.register('./sw.js',{updateViaCache:'none'})
-  if(!reg.installing)await reg.update()
-  for(let i=0;i<180;i++){
+  const latest=(await (await fetch('./release.json?t='+Date.now(),{cache:'no-store'})).json()).build
+  if(!Number.isInteger(latest)||latest<8)throw Error()
+  const reg=await sw.register('./sw.js?release='+latest,{updateViaCache:'none'})
+  for(let i=0;i<120;i++){
    if(reg.active?.state==='activated'&&!reg.installing&&!reg.waiting&&sw.controller===reg.active){
-    const response=await fetch('./index.html')
-    if((await response.text()).includes('id="sendPC"')){
-     status.textContent='Update ready. Use Export & Upload to PC to send parcel folders.'
+    const files=await Promise.all(['./','./files.js','./transfer.js'].map(async path=>(await fetch(path,{cache:'no-store'})).text()))
+    if(files[0].includes('data-build="'+latest+'"')&&files[1].includes('pcTransfer(blob)')&&files[2].includes('const pcTransfer=')){
+     status.textContent='Version '+latest+' ready in this browser. Look for Export & Upload to PC above the parcel register.'
      document.getElementById('openApp').hidden=false
      return
     }
