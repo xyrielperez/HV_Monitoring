@@ -72,9 +72,16 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
 <p>Download important media from tracking history. CSV saves only waybill numbers, owner names and addresses.</p>
 </dialog>
+<dialog id="scanProgress"><h2>Reading waybill</h2><p id="scanMessage" role="status">Preparing image…</p><button style="margin-top:15px" id="cancelScan">Cancel</button></dialog>
 <dialog id="modal"><div class="row between"><h2 id="title"></h2><button class="close" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="detail"></div>
 <form id="form">
-<div id="newFields"><label>Waybill number<input name="way" required maxlength="70" pattern=".*\S.*"></label><label>Name of the Owner<input name="owner" maxlength="200"></label><label>Address<textarea name="address" maxlength="500"></textarea></label><details><summary>Optional parcel details</summary><label>Parcel description<textarea name="desc" maxlength="500"></textarea></label><label>Declared value (₱)<input name="amount" type="number" step=".01" min=".01" max="99999999999"></label></details></div>
+<section id="scanTools" style="margin:12px 0;padding:12px;background:#eef7f6;border-radius:12px">
+<div class="row between"><button type="button" class="primary" id="scanNow">Scan waybill</button><button type="button" id="scanExisting">Choose photo</button></div>
+<small>Frame the full label upright with the barcode, receiver and address in focus. Processed on this device.</small>
+<input hidden id="scanCapture" type="file" accept="image/*" capture="environment">
+<input hidden id="scanUpload" type="file" accept="image/*">
+<div id="scanNotice" role="status"></div></section>
+<div id="newFields"><label>Waybill number<input name="way" required maxlength="70" pattern=".*\S.*"></label><label>Receiver name (owner)<input name="owner" maxlength="200"></label><label>Address<textarea name="address" maxlength="500"></textarea></label><details><summary>Optional parcel details</summary><label>Parcel description<textarea name="desc" maxlength="500"></textarea></label><label>Declared value (₱)<input name="amount" type="number" step=".01" min=".01" max="99999999999"></label></details></div>
 <div id="trackingFields"><label>Status<select name="status"></select></label><label>Current location / hub<input name="place" maxlength="100" placeholder="Hub, city or delivery point"></label></div><label>Notes (optional)<textarea name="note" maxlength="500"></textarea></label>
 <hr><h2>Photo &amp; video evidence</h2>
 <label>Municipality or city<input name="town" maxlength="50" placeholder="Siquijor"></label>
@@ -137,7 +144,7 @@ $('filter').onchange=$('query').oninput=()=>{page=0;render()}
 $('rows').onclick=e=>edit(shown[e.target.closest('tr').dataset.index])
 $('add').onclick=()=>edit();$('close').onclick=()=>$('modal').close()
 function edit(p){
-current=p;form.reset();$('error').textContent='';$('preview').hidden=true
+current=p;form.reset();$('scanTools').hidden=!!p;$('scanNotice').textContent='';$('error').textContent='';$('preview').hidden=true
 $('title').textContent=p?p.way:'Add parcel';$('save').textContent=p?'Save update':'Register parcel'
 $('trackingFields').hidden=!p
 f.owner.value=p?.owner||'';f.address.value=p?.address||'';f.status.value='Pending';form.querySelector('details').open=false
@@ -294,4 +301,4 @@ $('download').onclick=()=>{
 const lines=[['Waybill Number','Name of the Owner','Address'],...shown.map(p=>[p.way,p.owner||'',p.address||''])]
 const csv=lines.map(row=>row.map(s=>'"'+s.replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=key()+'-parcels.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-</script><script src="import.js"></script><script src="mobile.js"></script><script src="files.js"></script></html>
+</script><script src="import.js"></script><script src="mobile.js"></script><script src="files.js"></script><script src="vendor/scan/zxing.min.js"></script><script src="vendor/scan/tesseract.min.js"></script><script src="scan.js"></script></html>
