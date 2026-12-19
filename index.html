@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ParcelGuard | High-value parcels</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172843;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#112540;color:white}.wrap{width:min(1200px,93%);margin:auto}.row,button,.brand,.tag{display:flex;align-items:center;gap:10px}.between{justify-content:space-between;flex-wrap:wrap}header .wrap{min-height:74px}.brand{font-size:21px;letter-spacing:-.7px;font-weight:750}.brand svg{color:#54e2c2;width:34px;height:34px}svg{width:18px;height:18px;flex:none}button,input,select,textarea{font:inherit;border:1px solid #d7deea;border-radius:8px;background:white;color:inherit;padding:10px 14px}button{cursor:pointer;font-weight:600;justify-content:center}button:hover{filter:brightness(.95);border-color:#86a2b9}button:disabled{opacity:.45;cursor:default}.primary{background:#007d70;color:white;border-color:transparent}.mode{background:#203856;color:white;border-color:#40526b;font-size:13px}main{padding:34px 0}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}small,.muted,p{color:#66758b}small{display:block;font-size:12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}.panel,.card,dialog{background:white;border:1px solid #e0e6ef;border-radius:14px;box-shadow:0 3px 6px #10254404}.card{display:block;text-align:left;padding:19px;font-weight:500;color:#55647b}.card strong{display:block;font-size:28px;color:#132741;letter-spacing:-.8px;margin-top:7px}.icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px}.blue{background:#eaf1ff;color:#3065ce}.green{background:#def7ef;color:#087561}.orange{background:#fff2dc;color:#a76108}.red{background:#ffe8ea;color:#bd374c}.panel{overflow:hidden}.toolbar{padding:20px}.search{position:relative;flex:1}.search svg{position:absolute;top:12px;left:12px;color:#8493a6}.search input{width:100%;padding-left:39px;min-width:260px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:17px 19px;border-block:1px solid #e8edf4}th{font-size:11px;text-transform:uppercase;letter-spacing:.65px;background:#f8fafd;color:#607089}tbody tr{cursor:pointer}tbody tr:hover{background:#f6fbfb}.way{color:#125c68;border:none;padding:0;background:transparent}.desc{max-width:245px;overflow:hidden;text-overflow:ellipsis}.tag{display:inline-flex;gap:6px;padding:4px 10px;border-radius:30px;font-size:12px;font-weight:600}.tag:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.foot{padding:14px 20px;color:#63728a;font-size:13px}.foot button{padding:6px}.empty{text-align:center;padding:55px 10px}.empty button{margin:16px auto}.notice{padding:10px 16px;border-radius:8px;margin-bottom:18px}dialog{width:min(520px,95%);padding:24px;color:inherit;max-height:92vh;overflow:auto}dialog::backdrop{background:#091b3666}label{display:block;font-weight:600;margin:14px 0;font-size:13px}label>*{display:block;width:100%;margin-top:5px;font-weight:400}textarea{resize:vertical}.close{border:none;padding:4px}.event{border-left:2px solid #8dd5cb;padding:0 12px 18px;overflow-wrap:anywhere}.event img,#preview{max-width:100%;border-radius:8px;margin-top:8px}dialog p,dialog h2{overflow-wrap:anywhere}hr{border:none;border-top:1px solid #e4eaf1;margin:20px 0}#error{color:#b42c42}input:focus,textarea:focus,select:focus{outline:2px solid #50bcaf} 
+@media(max-width:850px){.cards{grid-template-columns:1fr 1fr;gap:10px}.card{padding:12px}.card strong{font-size:21px;overflow-wrap:anywhere}.toolbar>.row{flex-wrap:wrap;width:100%}.search input{min-width:180px}.toolbar{padding:14px}header small{display:none}h1{font-size:24px}main{padding:22px 0}.brand{font-size:18px}.icon{width:26px;height:26px}.card{font-size:12px}.actions{margin-top:8px}}
+#camera{background:#080d15;color:white;width:min(760px,98%);padding:12px}
+#frame{width:100%;max-height:65dvh;object-fit:contain}
+#camera button{color:#172843;padding:10px}
+#camera #record{background:#b82640;color:white;border:0}
+#sensors{color:#cbd9ed;text-align:center;margin:8px}
+figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figure small{overflow-wrap:anywhere;margin:6px 0}figure a{color:#007d70}
+#importer{width:min(940px,96%)}
+#importer .scroll{max-height:43vh;margin:15px 0}
+#importer td,#importer th{padding:10px}
+#importer th{position:sticky;top:0}
+#importer tr{cursor:default}
+#importer a{color:#007d70}
+.actions{flex-wrap:wrap}
+@media(max-width:550px){.actions button{font-size:12px;padding:9px 8px;gap:4px}}
+</style>
+<header><div class="wrap row between"><div class="brand"><i data-i="box"></i>ParcelGuard</div><div class="row"><small style="color:#c0cde1">Local browser storage</small><button class="mode" id="mode"></button></div></div></header>
+<main class="wrap">
+<div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
+<div class="row between"><div><h1>High-value parcels</h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export CSV</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="cards" id="cards"></div>
+<p id="result" role="status"></p><section class="panel"><div class="toolbar row between"><h2>Parcel register</h2><div class="row"><div class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Search parcels" placeholder="Search waybill, owner, address…"></div><select id="filter" aria-label="Filter by status"></select></div></div>
+<div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="blank" class="empty" hidden></div>
+<div class="foot row between"><span id="count"></span><div class="row"><button aria-label="Previous page" id="prev">‹</button><span id="page"></span><button aria-label="Next page" id="next">›</button></div></div></section>
+<small style="margin-top:15px">Stored only in this browser · Times shown in Manila (PHT) · CSV includes filtered records without media.</small>
+</main>
+<dialog id="modal"><div class="row between"><h2 id="title"></h2><button class="close" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="detail"></div>
+<form id="form">
+<div id="newFields"><label>Waybill number<input name="way" required maxlength="70" pattern=".*\S.*"></label><label>Name of the Owner<input name="owner" maxlength="200"></label><label>Address<textarea name="address" maxlength="500"></textarea></label><details><summary>Optional parcel details</summary><label>Parcel description<textarea name="desc" maxlength="500"></textarea></label><label>Declared value (₱)<input name="amount" type="number" step=".01" min=".01" max="99999999999"></label></details></div>
+<label>Status<select name="status"></select></label><label>Current location / hub<input name="place" maxlength="100" placeholder="Hub, city or delivery point"></label><label>Notes (optional)<textarea name="note" maxlength="500"></textarea></label>
+<hr><h2>Photo &amp; video evidence</h2>
+<label>Municipality or city<input name="town" maxlength="50" placeholder="Siquijor"></label>
+<label>Region<input name="region" maxlength="50" placeholder="Central Visayas"></label>
+<label>Starting index number<input name="seq" type="number" min="1" max="999999999" value="1" required></label>
+<button type="button" class="primary" id="launch">Open camera</button>
+<small>Allow location and orientation to include available readings. Video is silent. Save the form to keep captures.</small>
+<div id="captures"></div>
+<label>Attach an existing photo<input type="file" accept="image/*" id="photo"></label><small>Imported photo only. The stamp shows the save time and entered location.</small><img id="preview" hidden>
+<p id="error" role="alert"></p><button class="primary" style="width:100%;margin-top:18px" id="save"></button></form><div id="history"></div></dialog>
+<dialog id="camera"><video playsinline muted hidden id="live"></video><canvas id="frame"></canvas><small id="sensors"></small><div class="row between"><button id="cancelCam">Cancel</button><button id="snap">Photo</button><button id="record">Record video</button></div></dialog>
+<dialog id="importer">
+<div class="row between"><h2 id="importTitle">Import waybills</h2><button id="dismiss" aria-label="Close import">×</button></div>
+<p>Use Waybill Number, Name of the Owner and Address. Format waybills as Text to keep leading zeros. Only the waybill is required. All imports start as Pending.</p>
+<a href="Waybill-template.xlsx" download>Download Excel template</a>
+<label>Choose a spreadsheet<input type="file" id="workbook" accept=".xlsx,.xls,.csv"></label>
+<label id="sheetLabel" hidden>Worksheet<select id="sheet"></select></label>
+<div role="status" id="summary"></div>
+<div class="scroll"><table id="previewTable" hidden><thead><tr><th><input id="allRows" type="checkbox" aria-label="Select all valid rows"></th><th>Row</th><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Check</th></tr></thead><tbody id="batch"></tbody></table></div>
+<button class="primary" disabled id="commit">Import selected</button>
+</dialog>
+<script src="vendor/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), paths={box:'M12 2 22 7v11l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v11 M7 4.5l10 5V14',download:'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',plus:'M5 12h14M12 5v14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',x:'M5 5l14 14M19 5 5 19',cash:'M2 5h20v14H2z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M5 12h.1 M19 12h.1',truck:'M3 17V5h12v12H8m7-9h4l3 5v4h-2M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',alert:'M12 3 2 21h20z M12 10v4m0 3v.2',arrow:'M9 6l6 6-6 6'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i))
+const statuses=['Received','In transit','Delivered','On hold','Dispatched','Pending'], colors=['orange','blue','green','red','blue','orange'], form=$('form'),f=form.elements
+for(const s of ['All statuses',...statuses])$('filter').add(new Option(s,s))
+statuses.forEach(s=>f.status.add(new Option(s,s)))
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const money=n=>n==null?'—':'₱'+(n/100).toLocaleString('en-PH',{minimumFractionDigits:n%100?2:0})
+const stamp=t=>new Date(t).toLocaleString('en-US',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'})
+const tag=s=>'<span class="tag '+colors[statuses.indexOf(s)]+'">'+s+'</span>'
+let db,data=[],shown=[],page=0,demo=false,current,previewURL
+const key=()=>demo?'demo':'live'
+function samples(){return ['Mirrorless camera kit','14-inch laptop','Gold bracelet','Smartphone 256 GB','Designer handbag','Professional drone','Swiss wristwatch','Tablet with keyboard'].map((desc,i)=>({way:'HV-2608'+(3412-i),owner:['Ana Cruz','Jose Reyes','Lia Santos','Leo Ramos','Mia Lim','Nico Tan','Ria Garcia','Ben Diaz'][i],address:(12+i)+' Sampaguita St, '+['Pasig','Makati','Cebu','Davao','Manila','Taguig','Clark','Quezon City'][i],desc,amount:[78900,112500,48000,64990,84500,92800,123000,55600][i]*100,events:[{time:Date.now()-(i*i+1)*810000,status:statuses[[1,0,3,2,1,2,1,0][i]],place:['Pasig Hub','Makati Hub','Cebu Hub','Davao City','Manila Hub','Taguig City','Clark Hub','Quezon City'][i],note:'Sample entry'}]}))}
+const openDB=indexedDB.open('ParcelGuard',1)
+openDB.onupgradeneeded=()=>openDB.result.createObjectStore('register')
+openDB.onerror=()=>alert('Browser storage unavailable. Enable IndexedDB to use the register.')
+openDB.onsuccess=()=>{db=openDB.result;load()}
+function load(){const k=key(),r=db.transaction('register').objectStore('register').get(k)
+r.onsuccess=()=>{if(k!==key())return;data=r.result??(demo?samples():[]);render()}}
+function reset(){page=0;$('query').value='';$('filter').selectedIndex=0}
+$('mode').onclick=()=>{demo=!demo;$('result').textContent='';reset();load()}
+function render(){
+$('mode').textContent=demo?'My register':'View demo';$('demo').hidden=!demo
+const num=s=>data.filter(p=>p.events[0].status===s).length
+$('cards').innerHTML=[['Total parcels',data.length,'box','blue'],['Delivered',num('Delivered'),'box','green'],['In transit',num('In transit'),'truck','orange'],['On hold',num('On hold'),'alert','red']].map(([name,n,i,c])=>'<div class="card"><div class="row between">'+name+'<span class="icon '+c+'">'+icon(i)+'</span></div><strong>'+n+'</strong></div>').join('')
+const q=$('query').value.trim().toLowerCase()
+shown=data.filter(p=>(!$('filter').selectedIndex||p.events[0].status===$('filter').value)&&[p.way,p.owner,p.address,p.desc,p.events[0].place].some(v=>(v||"").toLowerCase().includes(q)))
+const start=page*8
+$('rows').innerHTML=shown.slice(start,start+8).map((p,i)=>{const e=p.events[0], [m,d,...t]=stamp(e.time).split(', ');return '<tr data-index="'+(start+i)+'"><td><button class="way">'+esc(p.way)+'</button></td><td class="desc">'+esc(p.owner||'—')+'</td><td class="desc">'+esc(p.address||'—')+'</td><td class="desc">'+esc(e.place||'—')+'</td><td>'+tag(e.status)+'</td><td>'+m+', '+d+'<small>'+t.join(' ')+'</small></td><td>'+icon('arrow')+'</td></tr>'}).join('')
+$('blank').hidden=!!shown.length
+$('blank').innerHTML=data.length?'<h2>No matching parcels</h2><button onclick="reset();render()">Clear filters</button>':'<h2>Your register is empty</h2><p>Add the first waybill to start tracking a parcel.</p><button class="primary" onclick="edit()">Add parcel</button>'
+$('count').textContent=shown.length?(start+1)+'–'+Math.min(start+8,shown.length)+' of '+shown.length+' parcels':'0 parcels'
+$('prev').disabled=!page;$('next').disabled=start+8>=shown.length;$('page').textContent=page+1;$('download').disabled=!shown.length
+}
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
+$('filter').onchange=$('query').oninput=()=>{page=0;render()}
+$('rows').onclick=e=>edit(shown[e.target.closest('tr').dataset.index])
+$('add').onclick=()=>edit();$('close').onclick=()=>$('modal').close()
+function edit(p){
+current=p;form.reset();$('error').textContent='';$('preview').hidden=true
+$('title').textContent=p?p.way:'Add parcel';$('save').textContent=p?'Save update':'Register parcel'
+f.owner.value=p?.owner||'';f.address.value=p?.address||'';f.status.value='Pending';form.querySelector('details').open=false
+f.way.disabled=!!p;f.desc.disabled=!!p?.desc;f.amount.disabled=p?.amount!=null
+if(p){f.way.value=p.way;f.desc.value=p.desc||'';f.amount.value=p.amount==null?'':p.amount/100}
+$('detail').innerHTML=p?'<h2>Update parcel</h2>':''
+$('history').innerHTML=p?'<hr><h2>Tracking history</h2><br>'+p.events.map(e=>'<div class="event">'+tag(e.status)+' <b>'+esc(e.place||'—')+'</b><small>'+stamp(e.time)+' PHT</small><p>'+esc(e.note)+'</p>'+gallery(e.media||[])+(e.photo?'<img alt="Stamped parcel evidence" src="'+e.photo+'">':'')+'</div>').join(''):''
+if(p){const last=p.events.find(e=>e.media?.length)?.media.at(-1);if(last){f.town.value=last.address[0]||"";f.region.value=last.address[1]||"";f.seq.value=Number(last.index)+1}f.status.value=p.events[0].status;f.place.value=p.events[0].place}
+$('modal').showModal();$('modal').scrollTop=0
+}
+const camera=$('camera'),live=$('live'),canvas=$('frame'),ctx=canvas.getContext('2d')
+let clips=[],urls=[],stream,watch,fix,bearing,animation,session=0,recorder,started,base
+function gallery(items){
+ return items.map((item,i)=>{
+ const url=URL.createObjectURL(item.blob);urls.push(url)
+ const video=item.blob.type.startsWith('video'),ext=video?(item.blob.type.includes('mp4')?'mp4':'webm'):'jpg'
+ return '<figure>'+(video?'<video controls playsinline src="'+url+'"></video>':'<img alt="Parcel evidence" src="'+url+'">')+'<small>'+esc(item.lines.join(' · '))+'</small><div class="row between"><a href="'+url+'" download="parcel-'+item.time+'.'+ext+'">Download '+ext.toUpperCase()+'</a>'+(items===clips?'<button type="button" data-remove="'+i+'">Remove</button>':'')+'</div></figure>'
+ }).join('')
+}
+function review(){$('captures').innerHTML=gallery(clips)}
+$('captures').onclick=e=>{if(e.target.dataset.remove!==undefined){clips.splice(+e.target.dataset.remove,1);review()}}
+$('modal').addEventListener('close',()=>{
+ $('modal').querySelectorAll('video').forEach(v=>v.pause())
+ urls.forEach(url=>URL.revokeObjectURL(url));urls=[];clips=[];review()
+})
+function orientation(e){
+ if(Number.isFinite(e.webkitCompassHeading))bearing=e.webkitCompassHeading
+ else if(e.absolute&&Number.isFinite(e.alpha))bearing=360-e.alpha
+}
+function stopCamera(){
+ session++;cancelAnimationFrame(animation)
+ stream?.getTracks().forEach(t=>t.stop());stream=null;live.srcObject=null
+ if(watch!=null)navigator.geolocation.clearWatch(watch)
+ watch=null;fix=null;bearing=null
+ for(const name of ['deviceorientationabsolute','deviceorientation'])window.removeEventListener(name,orientation)
+ camera.close()
+}
+function draw(){
+ const time=Date.now(),w=canvas.width,h=canvas.height
+ ctx.drawImage(live,0,0,w,h)
+ const lines=[stamp(time)+' PHT']
+ const gps=fix&&Math.abs(time-fix.timestamp)<30000?fix.coords:null
+ if(gps)lines.push(Math.abs(gps.latitude).toFixed(6)+(gps.latitude<0?'S':'N')+' '+Math.abs(gps.longitude).toFixed(6)+(gps.longitude<0?'W':'E'))
+ if(bearing!=null){
+ const deg=Math.round(bearing+(screen.orientation?.angle??0)+360)%360
+ lines.push(deg+'° '+['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8])
+ }
+ lines.push(...base.address.filter(Boolean))
+ if(Number.isFinite(gps?.altitude))lines.push('Altitude: '+gps.altitude.toFixed(1)+' m')
+ lines.push(base.place,'Index number: '+base.index,base.way+' · '+base.status)
+ const size=Math.min(w/28,h/26),gap=size*1.24
+ ctx.save();ctx.textAlign='right';ctx.fillStyle='white';ctx.shadowColor='black';ctx.shadowBlur=5;ctx.shadowOffsetY=1
+ ctx.font='500 '+size+'px Arial'
+ lines.forEach((s,i)=>ctx.fillText(s,w-size*.55,h-size*.6-gap*(lines.length-i-1),w*.95))
+ ctx.restore()
+ $('sensors').textContent=(gps?'GPS ±'+Math.round(gps.accuracy)+' m':'GPS unavailable or pending')+' · '+(bearing==null?'Compass unavailable':'Compass active')
+ return {time,lines}
+}
+function loop(){
+ if(!stream)return
+ if(live.readyState>=2)draw()
+ if(recorder&&recorder.state==='recording')$('record').textContent='Stop · '+Math.floor((Date.now()-started)/1000)+'s'
+ animation=requestAnimationFrame(loop)
+}
+$('launch').onclick=async()=>{
+ const way=current?.way||f.way.value.trim().toUpperCase(),place=f.place.value.trim()
+ if(!f.seq.reportValidity())return
+ if(!way||!place){(way?f.place:f.way).focus();$('error').textContent='Enter the waybill and hub before capture.';return}
+ $('error').textContent=''
+ base={way,place,status:f.status.value,address:[f.town.value.trim(),f.region.value.trim()],index:f.seq.value}
+ const id=++session
+ camera.showModal();$('sensors').textContent='Opening camera…';canvas.hidden=true
+ $('snap').disabled=$('record').disabled=true
+ try{
+ const perm=window.DeviceOrientationEvent?.requestPermission?.().catch(()=>null)
+ const source=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})
+ if(id!==session){source.getTracks().forEach(t=>t.stop());return}
+ stream=source;live.srcObject=source;await live.play()
+ if(id!==session)return
+ canvas.width=live.videoWidth;canvas.height=live.videoHeight;canvas.hidden=false
+ for(const name of ['deviceorientationabsolute','deviceorientation'])window.addEventListener(name,orientation)
+ watch=navigator.geolocation?.watchPosition(p=>{if(id===session)fix=p},()=>{if(id===session)fix=null},{enableHighAccuracy:true,maximumAge:0})
+ $('snap').disabled=false;$('record').disabled=!(window.MediaRecorder&&canvas.captureStream)
+ loop()
+ }catch(err){if(id===session){stopCamera();$('error').textContent='Camera unavailable. Allow camera access and use HTTPS or localhost.'}}
+}
+function finish(item,blob){
+ recorder=null;$('cancelCam').disabled=false;$('record').textContent='Record video'
+ stopCamera()
+ if(!blob?.size){$('error').textContent='Capture failed. Try again or use another browser.';return}
+ clips.push({...item,...base,blob});f.seq.value=Number(base.index)+1;review()
+}
+$('snap').onclick=()=>{
+ const item=draw()
+ $('snap').disabled=$('record').disabled=$('cancelCam').disabled=true
+ canvas.toBlob(blob=>finish(item,blob),'image/jpeg',.92)
+}
+$('record').onclick=()=>{
+ if(recorder){$('record').disabled=true;recorder.stop();return}
+ let output
+ try{
+ const item=draw(),chunks=[]
+ output=canvas.captureStream(24)
+ recorder=new MediaRecorder(output,{videoBitsPerSecond:2500000})
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
+ recorder.onstop=()=>{
+ output.getTracks().forEach(t=>t.stop())
+ finish(item,new Blob(chunks,{type:chunks[0]?.type||recorder.mimeType}))
+ }
+ recorder.start(1000);started=item.time;$('snap').disabled=$('cancelCam').disabled=true
+ }catch(err){output?.getTracks().forEach(t=>t.stop());recorder=null;$('sensors').textContent='Recording unavailable on this browser.';$('record').disabled=true}
+}
+$('cancelCam').onclick=stopCamera
+camera.oncancel=e=>{e.preventDefault();if(!$('cancelCam').disabled)stopCamera()}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&camera.open){
+ if(recorder?.state==='recording')$('record').click()
+ else if(!$('cancelCam').disabled)stopCamera()
+ }
+})
+
+$('photo').onchange=()=>{URL.revokeObjectURL(previewURL);const file=$('photo').files[0];$('preview').hidden=!file;if(file)$('preview').src=previewURL=URL.createObjectURL(file)}
+async function photo(e,way){
+const img=$('preview');await img.decode()
+const c=document.createElement('canvas'),ctx=c.getContext('2d')
+c.width=1200;c.height=Math.round(1200*img.naturalHeight/img.naturalWidth)+144
+ctx.fillStyle='#112540';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height-144)
+ctx.fillStyle='white';ctx.font='bold 30px sans-serif'
+;[way+' · '+e.status,e.place,stamp(e.time)+' PHT'].forEach((s,i)=>ctx.fillText(s,24,c.height-102+i*42,1152))
+const url=c.toDataURL('image/jpeg',.84);if(url==='data:,')throw Error();return url
+}
+form.onsubmit=async ev=>{
+ev.preventDefault();const way=current?.way||f.way.value.trim().toUpperCase(),desc=current?.desc||f.desc.value.trim(),place=f.place.value.trim()
+if(!way||(!place&&f.status.value!=='Pending'))return $('error').textContent='Enter the waybill and a hub for active tracking.'
+$('save').disabled=true
+try{
+if(clips.some(c=>c.way!==way||c.status!==f.status.value||c.place!==place)){
+$('save').disabled=false;$('error').textContent='Waybill, stage or hub changed after capture. Restore the stamped details or remove the capture.';return}
+const e={media:clips.slice(),place,status:f.status.value,note:f.note.value.trim(),time:Date.now()}
+if($('photo').files.length)e.photo=await photo(e,way)
+const k=key(),tx=db.transaction('register','readwrite'),store=tx.objectStore('register'),r=store.get(k)
+let updated
+r.onsuccess=()=>{
+const list=r.result??data,old=list.find(p=>p.way===way)
+if(!current&&old){$('error').textContent='This waybill already exists. Open it to add an update.';return}
+updated=[{...old,way,owner:f.owner.value.trim(),address:f.address.value.trim(),desc,amount:old?.amount??(f.amount.value?Math.round(Number(f.amount.value)*100):null),events:[e,...(old?.events||[])]},...list.filter(p=>p.way!==way)]
+store.put(updated,k)}
+tx.oncomplete=()=>{$('save').disabled=false;if(updated){$('modal').close();reset();load()}}
+tx.onabort=()=>{$('save').disabled=false;$('error').textContent='Save failed. Check available browser storage.'}
+}catch{$('error').textContent='Unable to save. Check browser storage or try a smaller JPEG photo.';$('save').disabled=false}
+}
+$('download').onclick=()=>{
+const lines=[['Waybill Number','Name of the Owner','Address'],...shown.map(p=>[p.way,p.owner||'',p.address||''])]
+const csv=lines.map(row=>row.map(s=>'"'+s.replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=key()+'-parcels.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+</script><script src="import.js"></script></html>
