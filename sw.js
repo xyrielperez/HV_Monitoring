@@ -1,4 +1,4 @@
-const prefix='parcelguard-shell-',cacheName=prefix+'1'
+const prefix='parcelguard-shell-',cacheName=prefix+'2'
 const files=['./','./index.html','./import.js','./mobile.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./vendor/xlsx.full.min.js','./Waybill-template.xlsx']
 self.addEventListener('install',event=>event.waitUntil(
  caches.open(cacheName).then(cache=>cache.addAll(files.map(path=>new Request(new URL(path,self.location),{cache:'reload'}))))

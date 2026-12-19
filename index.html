@@ -50,7 +50,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <dialog id="modal"><div class="row between"><h2 id="title"></h2><button class="close" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="detail"></div>
 <form id="form">
 <div id="newFields"><label>Waybill number<input name="way" required maxlength="70" pattern=".*\S.*"></label><label>Name of the Owner<input name="owner" maxlength="200"></label><label>Address<textarea name="address" maxlength="500"></textarea></label><details><summary>Optional parcel details</summary><label>Parcel description<textarea name="desc" maxlength="500"></textarea></label><label>Declared value (₱)<input name="amount" type="number" step=".01" min=".01" max="99999999999"></label></details></div>
-<label>Status<select name="status"></select></label><label>Current location / hub<input name="place" maxlength="100" placeholder="Hub, city or delivery point"></label><label>Notes (optional)<textarea name="note" maxlength="500"></textarea></label>
+<div id="trackingFields"><label>Status<select name="status"></select></label><label>Current location / hub<input name="place" maxlength="100" placeholder="Hub, city or delivery point"></label></div><label>Notes (optional)<textarea name="note" maxlength="500"></textarea></label>
 <hr><h2>Photo &amp; video evidence</h2>
 <label>Municipality or city<input name="town" maxlength="50" placeholder="Siquijor"></label>
 <label>Region<input name="region" maxlength="50" placeholder="Central Visayas"></label>
@@ -58,7 +58,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <button type="button" class="primary" id="launch">Open camera</button>
 <small>Allow location and orientation to include available readings. Video is silent. Save the form to keep captures.</small>
 <div id="captures"></div>
-<label>Attach an existing photo<input type="file" accept="image/*" id="photo"></label><small>Imported photo only. The stamp shows the save time and entered location.</small><img id="preview" hidden>
+<label>Attach an existing photo<input type="file" accept="image/*" id="photo"></label><small>Imported photo only. The stamp shows the save time and any available hub.</small><img id="preview" hidden>
 <p id="error" role="alert"></p><button class="primary" style="width:100%;margin-top:18px" id="save"></button></form><div id="history"></div></dialog>
 <dialog id="camera"><video playsinline muted hidden id="live"></video><canvas id="frame"></canvas><small id="sensors"></small><div class="row between"><button id="cancelCam">Cancel</button><button id="snap">Photo</button><button id="record">Record video</button></div></dialog>
 <dialog id="importer">
@@ -114,6 +114,7 @@ $('add').onclick=()=>edit();$('close').onclick=()=>$('modal').close()
 function edit(p){
 current=p;form.reset();$('error').textContent='';$('preview').hidden=true
 $('title').textContent=p?p.way:'Add parcel';$('save').textContent=p?'Save update':'Register parcel'
+$('trackingFields').hidden=!p
 f.owner.value=p?.owner||'';f.address.value=p?.address||'';f.status.value='Pending';form.querySelector('details').open=false
 f.way.disabled=!!p;f.desc.disabled=!!p?.desc;f.amount.disabled=p?.amount!=null
 if(p){f.way.value=p.way;f.desc.value=p.desc||'';f.amount.value=p.amount==null?'':p.amount/100}
@@ -161,7 +162,8 @@ function draw(){
  }
  lines.push(...base.address.filter(Boolean))
  if(Number.isFinite(gps?.altitude))lines.push('Altitude: '+gps.altitude.toFixed(1)+' m')
- lines.push(base.place,'Index number: '+base.index,base.way+' · '+base.status)
+ if(base.place)lines.push(base.place)
+ lines.push('Index number: '+base.index,base.way+' · '+base.status)
  const size=Math.min(w/28,h/26),gap=size*1.24
  ctx.save();ctx.textAlign='right';ctx.fillStyle='white';ctx.shadowColor='black';ctx.shadowBlur=5;ctx.shadowOffsetY=1
  ctx.font='500 '+size+'px Arial'
@@ -177,9 +179,9 @@ function loop(){
  animation=requestAnimationFrame(loop)
 }
 $('launch').onclick=async()=>{
- const way=current?.way||f.way.value.trim().toUpperCase(),place=f.place.value.trim()
+ const way=current?.way||f.way.value.trim().toUpperCase(),place=current?f.place.value.trim():''
  if(!f.seq.reportValidity())return
- if(!way||!place){(way?f.place:f.way).focus();$('error').textContent='Enter the waybill and hub before capture.';return}
+ if(!way){f.way.focus();$('error').textContent='Enter the waybill before capture.';return}
  $('error').textContent=''
  base={way,place,status:f.status.value,address:[f.town.value.trim(),f.region.value.trim()],index:f.seq.value}
  const id=++session
@@ -244,7 +246,7 @@ ctx.fillStyle='white';ctx.font='bold 30px sans-serif'
 const url=c.toDataURL('image/jpeg',.84);if(url==='data:,')throw Error();return url
 }
 form.onsubmit=async ev=>{
-ev.preventDefault();const way=current?.way||f.way.value.trim().toUpperCase(),desc=current?.desc||f.desc.value.trim(),place=f.place.value.trim()
+ev.preventDefault();const way=current?.way||f.way.value.trim().toUpperCase(),desc=current?.desc||f.desc.value.trim(),place=current?f.place.value.trim():''
 if(!way||(!place&&f.status.value!=='Pending'))return $('error').textContent='Enter the waybill and a hub for active tracking.'
 $('save').disabled=true
 try{
