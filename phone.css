@@ -1,4 +1,4 @@
-.phoneOnly,.fileBadge{display:none}
+.phoneOnly,#quickScan,.fileBadge{display:none}
 @media(max-width:850px),(pointer:coarse) and (max-width:1024px){
  body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-text-size-adjust:100%}
  button,summary,a,select{touch-action:manipulation}
@@ -20,8 +20,11 @@
  .actions{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:3px;border-top:1px solid #dce4eb;background:white;box-shadow:0 -4px 18px #1226410c;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
  .actions button{margin:0;padding:5px 0;flex-direction:column;border:none;font-size:12px;gap:3px;min-height:58px;color:#344f69}
  .actions svg{height:23px;width:23px}
- #add{color:white;background:#007d70;border-radius:12px}
- #add:active{background:#05635a}
+ #quickScan{display:flex;order:3;background:#007d70;color:white;border-radius:14px}
+ #add{order:1;color:#007d70;background:#e4f6f1}
+ #manageFiles{order:2}
+ #importExcel{order:4}
+ #download{order:5}
  .actions button:active{background:#cceee9}
  .registerDate label{margin:3px 0;font-size:14px}
  input,textarea,select{font-size:16px;min-width:0}
