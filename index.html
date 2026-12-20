@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="19"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en" data-build="20"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
@@ -54,7 +54,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div class="heading"><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 19, check for updates">v19</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><nav class="row actions" aria-label="Parcel actions">
+<div class="row between"><div class="heading"><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 20, check for updates">v20</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><nav class="row actions" aria-label="Parcel actions">
 <button class="primary" id="add" aria-label="Add parcel"><i data-i="plus"></i><span class="desktopOnly">Add parcel</span><span class="phoneOnly">Add</span></button>
 <button id="manageFiles" aria-label="File manager"><span class="phoneOnly"><i data-i="folder"></i></span><span class="desktopOnly">File manager</span><span class="phoneOnly">Files</span></button>
 <button id="quickScan" aria-label="Scan waybill"><i data-i="scan"></i>Scan</button>
@@ -70,7 +70,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <div class="foot row between"><span id="count"></span><div class="row"><button aria-label="Previous page" id="prev">‹</button><span id="page"></span><button aria-label="Next page" id="next">›</button></div></div></section>
 <small style="margin-top:15px">Stored on this device · No cloud backup · Times shown in Manila (PHT) · ZIP uses its own folder filter for the selected day.</small>
 </main>
-<dialog id="bulkZip"><h2 id="exportTitle">Export ZIP</h2>
+<dialog id="bulkZip"><div class="row between"><h2 id="exportTitle">Export ZIP</h2><button class="phoneOnly close" onclick="$('closeBulk').click()" aria-label="Close export">×</button></div>
 <section id="exportOptions">
 <label class="row" style="cursor:pointer"><input id="mediaOnly" type="checkbox" checked style="width:20px;height:20px;margin:0">With files only</label>
 <p style="margin-bottom:12px">Include waybills with at least one photo or video. Uncheck to include folders with only parcel details.</p>
@@ -110,7 +110,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v19</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v20</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
@@ -269,7 +269,7 @@ $('prev').disabled=!page;$('next').disabled=start+8>=shown.length;$('page').text
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
 $('filter').onchange=$('query').oninput=()=>{page=0;render()}
 $('rows').onclick=e=>edit(shown[e.target.closest('tr').dataset.index])
-$('quickScan').onclick=()=>{if(!db||historical()||$('add').disabled)return;edit();$('scanNow').click()}
+$('quickScan').onclick=()=>{if(!db||historical()||$('add').disabled)return;edit();sections.highlight('quickScan');$('scanNow').click()}
 $('add').onclick=()=>edit();$('close').onclick=()=>$('modal').close()
 function edit(p){
 if(historical()&&!p)return
@@ -284,7 +284,7 @@ if(p){f.way.value=p.way;f.desc.value=p.desc||'';f.amount.value=p.amount==null?''
 $('detail').innerHTML=historical()?'<b>'+esc(p.owner||'')+'</b><p>'+esc(p.address||'')+'</p><p>'+esc(p.desc||'')+' · '+money(p.amount)+'</p>':p?'<h2>Update parcel</h2>':''
 $('history').innerHTML=p?'<hr><h2>Tracking history</h2><br>'+p.events.map(e=>'<div class="event">'+tag(e.status)+' <b>'+esc(e.place||'—')+'</b><small>'+stamp(e.time)+' PHT</small><p>'+esc(e.note)+'</p>'+gallery(e.media||[])+(e.photo?'<img alt="Stamped parcel evidence" src="'+e.photo+'">':'')+'</div>').join(''):''
 if(p){const last=p.events.find(e=>e.media?.length)?.media.at(-1);if(last){f.town.value=last.address[0]||"";f.region.value=last.address[1]||"";f.seq.value=Number(last.index)+1}f.status.value=p.events[0].status;f.place.value=p.events[0].place}
-$('modal').showModal();$('modal').scrollTop=0
+sections.show($('modal'),p?null:'add');$('modal').scrollTop=0
 }
 const deletion=$('deleteDialog')
 let deleting=false
@@ -351,10 +351,11 @@ function review(){
  reviewUrls=urls.splice(start)
 }
 $('captures').onclick=e=>{if(e.target.dataset.remove!==undefined){clips.splice(+e.target.dataset.remove,1);review()}}
-$('modal').addEventListener('close',()=>{
+function clearCaptures(){
  $('modal').querySelectorAll('video').forEach(v=>v.pause())
  urls.forEach(url=>URL.revokeObjectURL(url));urls=[];clips=[];review()
-})
+}
+$('modal').addEventListener('close',clearCaptures)
 function orientation(e){
  if(Number.isFinite(e.webkitCompassHeading))bearing=e.webkitCompassHeading
  else if(e.absolute&&Number.isFinite(e.alpha))bearing=360-e.alpha
@@ -529,4 +530,4 @@ tx.oncomplete=()=>{$('save').disabled=false;if(updated){$('modal').close();reset
 tx.onabort=()=>{$('save').disabled=false;$('error').textContent='Save failed. Check available browser storage.'}
 }catch{$('error').textContent='Unable to save. Check browser storage or try a smaller JPEG photo.';$('save').disabled=false}
 }
-</script><script src="import.js"></script><script src="mobile.js"></script><script src="transfer.js"></script><script src="files.js"></script><script src="vendor/scan/zxing.min.js"></script><script src="vendor/scan/tesseract.min.js"></script><script src="scan.js"></script></html>
+</script><script src="navigation.js"></script><script src="import.js"></script><script src="mobile.js"></script><script src="transfer.js"></script><script src="files.js"></script><script src="vendor/scan/zxing.min.js"></script><script src="vendor/scan/tesseract.min.js"></script><script src="scan.js"></script></html>

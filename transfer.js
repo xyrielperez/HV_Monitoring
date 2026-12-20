@@ -15,12 +15,14 @@ const pcTransfer=(()=>{
   $('manualPC').hidden=true
  }
  function reset(){
+  document.querySelector('nav.actions').inert=false
   const old=currentJob
   currentJob=null
   old?.xhr?.abort()
   code.value='';clearFallback()
  }
  $('bulkZip').addEventListener('close',reset)
+ $('bulkZip').addEventListener('reset-transfer',reset)
  $('pairScan').onclick=()=>$('pairImage').click()
  $('pairImage').onchange=async()=>{
   const job=currentJob,file=$('pairImage').files[0]
@@ -85,6 +87,7 @@ const pcTransfer=(()=>{
   }
   clearFallback()
   send.disabled=ip.disabled=code.disabled=$('pairScan').disabled=true
+  document.querySelector('nav.actions').inert=true
   bar.hidden=false;bar.value=0
   const url='http://'+addr+':8765/'
   let body
@@ -107,7 +110,7 @@ const pcTransfer=(()=>{
    msg.textContent='Upload not confirmed. Check the PC, Wi-Fi and firewall. If your browser blocks direct upload, use the encrypted file below.'
    $('savePG').download='ParcelGuard-Exported-'+fileStamp()+'.pg';$('savePG').href=URL.createObjectURL(body);$('pcURL').textContent=url;$('manualPC').hidden=false
   }finally{
-   if(job===currentJob){bar.hidden=true;send.disabled=ip.disabled=code.disabled=$('pairScan').disabled=false}
+   if(job===currentJob){document.querySelector('nav.actions').inert=false;bar.hidden=true;send.disabled=ip.disabled=code.disabled=$('pairScan').disabled=false}
   }
  }
  return blob=>{

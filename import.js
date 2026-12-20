@@ -14,7 +14,7 @@ function clearPreview(message=''){
 $('importExcel').onclick=()=>{
  $('workbook').value='';$('sheetLabel').hidden=true;clearPreview()
  $('importTitle').textContent=demo?'Import into demo':'Import waybills'
- importer.showModal()
+ sections.show(importer,'importExcel')
 }
 $('dismiss').onclick=()=>importer.close()
 importer.onclose=()=>{requestId++;workbook=null;clearPreview()}

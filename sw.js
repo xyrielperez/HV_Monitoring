@@ -1,6 +1,6 @@
-const build=19
+const build=20
 const prefix='parcelguard-shell-',cacheName=prefix+build
-const core=['index.html','phone.css','import.js','mobile.js','files.js','transfer.js','scan.js','manifest.webmanifest','icon-192.png','icon-512.png','Waybill-template.xlsx']
+const core=['index.html','phone.css','navigation.js','import.js','mobile.js','files.js','transfer.js','scan.js','manifest.webmanifest','icon-192.png','icon-512.png','Waybill-template.xlsx']
 const extras=['vendor/xlsx.full.min.js','vendor/scan/zxing.min.js','vendor/scan/tesseract.min.js','vendor/scan/worker.min.js','vendor/scan/tesseract-core-lstm.wasm.js','vendor/scan/eng.traineddata.gz']
 const url=path=>new URL(path,self.location).href
 async function download(cache,path){

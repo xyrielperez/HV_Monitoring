@@ -26,7 +26,7 @@
   release();$('directory').hidden=false;$('folderInfo').hidden=true;listing();manager.scrollTop=0
  }
  $('manageFiles').onclick=()=>{
-  $('folderSearch').value='';$('withFiles').checked=false;directory();manager.showModal()
+  $('folderSearch').value='';$('withFiles').checked=false;directory();sections.show(manager,'manageFiles')
  }
  $('folderSearch').oninput=$('withFiles').onchange=listing
  $('closeFiles').onclick=()=>manager.close()
@@ -142,7 +142,9 @@
  }
  const bulk=$('bulkZip'),save=$('saveBulk'),bar=$('bulkProgress'),status=$('bulkStatus')
  $('closeBulk').onclick=()=>bulk.close()
- bulk.onclose=()=>{
+ bulk.onclose=clearExport
+ function clearExport(){
+  document.querySelector('nav.actions').inert=false
   generation++
   if(save.hasAttribute('href')){
    const url=save.href
@@ -165,7 +167,12 @@
  $('download').onclick=()=>choose(false)
  $('sendPC').onclick=()=>choose(true)
  function choose(toPC){
-  if(!data.length||bulk.open)return
+  if(!data.length)return
+  if(bulk.open){
+   if(toPC===sendToPC){sections.show(bulk,toPC?'manageFiles':'download');return}
+   clearExport()
+   bulk.dispatchEvent(new Event('reset-transfer'))
+  }
   sendToPC=toPC
   folderQuery=toPC?$('folderSearch').value.trim().toLowerCase():''
   $('exportTitle').textContent=toPC?'Export & Upload to PC':'Export ZIP'
@@ -175,13 +182,15 @@
   $('closeBulk').textContent='Cancel'
   filter.checked=true
   preview()
-  bulk.showModal()
+  sections.show(bulk,toPC?'manageFiles':'download')
+  bulk.scrollTop=0
  }
  start.onclick=async()=>{
   const parcels=selected(),toPC=sendToPC
   if(!parcels.length||start.hidden)return
   $('exportOptions').hidden=start.hidden=true
   const id=++generation
+  document.querySelector('nav.actions').inert=true
   const entries=[],used=new Set()
   status.textContent='Preparing '+parcels.length+' folders…'
   save.hidden=true;bar.hidden=false;bar.removeAttribute('value')
@@ -212,7 +221,7 @@
   }catch(error){
    if(id===generation)status.textContent='Could not create the full ZIP. Check device space. For archives near 4 GB or 65,535 files, download individual folders in File manager.'
   }finally{
-   if(id===generation){bar.hidden=true;$('closeBulk').textContent='Close'}
+   if(id===generation){document.querySelector('nav.actions').inert=false;bar.hidden=true;$('closeBulk').textContent='Close'}
   }
  }
 })()
