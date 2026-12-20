@@ -1,4 +1,7 @@
-.phoneOnly,#quickScan,.fileBadge{display:none}
+.phoneOnly,#quickScan,.fileBadge,#home{display:none}
+.heroTitle{gap:16px}
+.heroMeta{margin-top:6px}
+#draftLabel{overflow-wrap:anywhere}
 @media(max-width:850px),(pointer:coarse) and (max-width:1024px){
  body{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-text-size-adjust:100%}
  button,summary,a,select{touch-action:manipulation}
@@ -9,7 +12,13 @@
  header .mode{min-height:40px;font-size:12px;padding:6px 9px}
  #offlineState{position:absolute;bottom:4px;left:0}
  main.wrap{padding:16px 0 calc(104px + env(safe-area-inset-bottom))}
+ .heading{width:100%}
  .heading p{display:none}
+ .heroTitle{flex-wrap:nowrap;gap:8px}
+ .heroMeta{margin-top:2px}
+ #add{flex:none;min-height:44px;padding:9px 12px;font-size:14px;gap:5px}
+ #home{display:flex;order:1}
+ #home[aria-current=page]{background:#dbf5ef;color:#006b5f;box-shadow:inset 0 3px #008475;border-radius:10px}
  h1{font-size:clamp(20px,5.6vw,26px)}
  .cards{margin:14px 0 10px}
  .card{padding:12px;font-size:13px}
@@ -21,7 +30,7 @@
  .actions button{margin:0;padding:5px 0;flex-direction:column;border:none;font-size:12px;gap:3px;min-height:58px;color:#344f69}
  .actions svg{height:23px;width:23px}
  #quickScan{display:flex;order:3;background:#007d70;color:white;border-radius:14px}
- #add{order:1;color:#007d70;background:#e4f6f1}
+
  #manageFiles{order:2}
  #importExcel{order:4}
  #download{order:5}
@@ -81,6 +90,7 @@
  #pairPanel button{width:100%}
 }
 @media(max-width:370px){
+ #add{font-size:13px;padding:8px}
  header .mode{font-size:11px;padding:6px}
  .brand svg,.card .icon{display:none}
  .card{font-size:12px;padding:10px}
@@ -101,7 +111,7 @@
 body.inSection{--bar-height:calc(73px + env(safe-area-inset-bottom));overflow:hidden}
 body.inSection .actions{z-index:20}
 body.inSection .actions button[aria-current=page]{background:#dbf5ef;color:#006b5f;box-shadow:inset 0 3px #008475;border-radius:10px}
-body.inSection #add:not([aria-current]){background:white;color:#344f69}
+
 body.inSection #quickScan[aria-current]{background:#006b5f;color:white;box-shadow:inset 0 0 0 3px #57d7bc}
 body.inSection dialog.mobilePage[open]{
  position:fixed;z-index:10;inset:0 0 auto;margin:0;

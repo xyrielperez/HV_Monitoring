@@ -1,7 +1,8 @@
 // Phone sections share one fixed navigation bar. Desktop keeps modal dialogs.
 const sections=(()=>{
  const nav=document.querySelector('nav.actions')
- const screens={add:$('modal'),manageFiles:$('manager'),quickScan:$('modal'),importExcel:$('importer'),download:$('bulkZip')}
+ const screens={manageFiles:$('manager'),quickScan:$('modal'),importExcel:$('importer'),download:$('bulkZip')}
+ const drafts=new Map()
  const panels=[...new Set(Object.values(screens))]
  const background=[document.querySelector('header'),document.querySelector('.heading'),...Array.from(document.querySelector('main').children).filter(el=>!el.contains(nav))]
  const draft=$('modal'),bulk=$('bulkZip')
@@ -15,6 +16,34 @@ const sections=(()=>{
  }
  function changed(){
   return draft.open&&(dirty||clips.length||(!current&&(f.way.value||f.owner.value||f.address.value)))
+ }
+ function draftKey(p){return JSON.stringify([key(),p?.way||null])}
+ function remember(){
+  if(!changed())return
+  const fields=Array.from(form.elements).filter(el=>el.name).map(el=>[el.name,el.value])
+  drafts.set(draftKey(current),{register:key(),way:current?.way,fields,files:$('photo').files,media:clips.slice()})
+ }
+ function draftNotice(){
+  const saved=Array.from(drafts.values()).find(d=>d.register===key()&&(!d.way||data.some(p=>p.way===d.way)))
+  $('resumeRow').hidden=!saved
+  if(!saved)return
+  $('draftLabel').textContent=saved.way?'Unsaved changes · '+saved.way:'Unsaved parcel'
+  $('resumeDraft').onclick=()=>edit(saved.way?data.find(p=>p.way===saved.way):undefined)
+ }
+ function restore(p){
+  if(historical())return
+  const id=draftKey(p),saved=drafts.get(id)
+  if(!saved)return
+  for(const [name,value] of saved.fields)f[name].value=value
+  if(saved.files.length){$('photo').files=saved.files;$('photo').onchange()}
+  clips=saved.media;review();dirty=true
+  drafts.delete(id);draftNotice()
+ }
+ $('home').onclick=()=>{
+  if($('save').disabled||$('importer').inert||transferring())return
+  remember()
+  register()
+  window.scrollTo(0,0)
  }
  function transferring(){
   return bulk.open&&!$('bulkProgress').hidden
@@ -53,14 +82,15 @@ const sections=(()=>{
    panel.hidden=false
    panel.classList.remove('mobilePage')
   }
-  highlight(null)
+  highlight('home')
+  draftNotice()
   document.body.classList.remove('inSection')
   for(const el of background)el.inert=false
  }
  function leave(){
   if(!active||transferring())return
   if(active===bulk&&pcPanel){bulk.close();return}
-  if(changed()&&active!==draft){show(draft,'add');return}
+  if(changed()&&active!==draft){show(draft,'home');return}
   if(changed()&&!confirm('Discard the unsaved parcel changes and captures?'))return
   register()
  }
@@ -71,7 +101,7 @@ const sections=(()=>{
     pcPanel=false;show($('manager'),'manageFiles')
    }else if(panel!==draft&&changed()){
     if(panel===$('importer')&&$('manager').open)$('manager').close()
-    show(draft,'add')
+    show(draft,'home')
    }else register()
   })
  }
@@ -85,10 +115,6 @@ const sections=(()=>{
   if(target===bulk&&bulk.open&&pcPanel)return
   if(!target.open)return
   event.stopImmediatePropagation()
-  if(target===draft&&current&&tab==='add'&&active!==draft){
-   show(draft,'add')
-   return
-  }
   if(target===draft&&current){
    if(changed()&&!confirm('Discard unsaved changes and start a new parcel?'))return
    draft.querySelectorAll('video').forEach(v=>v.pause())
@@ -98,7 +124,7 @@ const sections=(()=>{
   }
   show(target,tab)
   if(tab==='quickScan')$('scanNow').click()
-  else if(target===draft&&tab==='add')$('title').textContent='Add parcel'
+
  },true)
  document.addEventListener('keydown',e=>{
   if(active&&e.key==='Escape'&&!document.querySelector('dialog:modal')){
@@ -111,5 +137,6 @@ const sections=(()=>{
    event.stopImmediatePropagation();leave()
   },true)
  }
- return {show,highlight}
+ document.addEventListener("register-rendered",draftNotice)
+ return {show,highlight,restore}
 })()
