@@ -24,7 +24,7 @@ h1{font-size:24px}button,a{display:inline-block;border:none;color:white;backgrou
    if(reg.active?.state==='activated'&&!reg.installing&&!reg.waiting&&sw.controller===reg.active){
     const files=await Promise.all(['./','./files.js','./transfer.js'].map(async path=>(await fetch(path,{cache:'no-store'})).text()))
     if(files[0].includes('data-build="'+latest+'"')&&files[1].includes('pcTransfer(blob)')&&files[2].includes('const pcTransfer=')){
-     status.textContent='Version '+latest+' ready in this browser. On mobile, use the bottom bar to add, scan, manage files, import and export.'
+     status.textContent='Version '+latest+' ready in this browser. Use Add, Files, Import and Export in the mobile navigation bar. Scan waybill is inside Add.'
      document.getElementById('openApp').hidden=false
      return
     }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="17"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en" data-build="18"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
@@ -54,12 +54,11 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div class="heading"><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 17, check for updates">v17</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><nav class="row actions" aria-label="Parcel actions">
+<div class="row between"><div class="heading"><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 18, check for updates">v18</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><nav class="row actions" aria-label="Parcel actions">
+<button class="primary" id="add" aria-label="Add parcel"><i data-i="plus"></i><span class="desktopOnly">Add parcel</span><span class="phoneOnly">Add</span></button>
 <button id="manageFiles" aria-label="File manager"><span class="phoneOnly"><i data-i="folder"></i></span><span class="desktopOnly">File manager</span><span class="phoneOnly">Files</span></button>
 <button id="importExcel" aria-label="Import Excel"><span class="phoneOnly"><i data-i="upload"></i></span><span class="desktopOnly">Import Excel</span><span class="phoneOnly">Import</span></button>
 <button id="download" aria-label="Export ZIP"><i data-i="download"></i><span class="desktopOnly">Export ZIP</span><span class="phoneOnly">Export</span></button>
-<button class="primary" id="add" aria-label="Add parcel"><i data-i="plus"></i><span class="desktopOnly">Add parcel</span><span class="phoneOnly">Add</span></button>
-<button id="quickScan" aria-label="Scan waybill"><i data-i="scan"></i>Scan</button>
 </nav></div>
 <div class="cards" id="cards"></div>
 <div class="row between registerDate" style="margin-bottom:12px"><label class="row" style="margin:0">Register <select style="width:auto;margin:0" id="daySelect" aria-label="Register date"></select></label><button hidden id="returnToday">Back to today</button></div>
@@ -110,7 +109,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v17</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v18</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
@@ -127,7 +126,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <dialog id="modal"><div class="row between"><h2 id="title"></h2><button hidden id="deleteParcel">Delete parcel</button><button class="close" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="detail"></div>
 <form id="form">
 <section id="scanTools" style="margin:12px 0;padding:12px;background:#eef7f6;border-radius:12px">
-<div class="row between"><button type="button" class="primary" id="scanNow">Scan waybill</button><button type="button" id="scanExisting">Choose photo</button></div>
+<div class="row between"><button type="button" class="primary" id="scanNow"><i data-i="scan"></i>Scan waybill</button><button type="button" id="scanExisting">Choose photo</button></div>
 <small>Frame the full label upright with the barcode, receiver and address in focus. Processed on this device.</small>
 <input hidden id="scanCapture" type="file" accept="image/*" capture="environment">
 <input hidden id="scanUpload" type="file" accept="image/*">
@@ -250,7 +249,7 @@ const mediaCount=p=>p.events.reduce((sum,e)=>sum+(e.media?.length||0)+Number(!!e
 function render(){
 $('daySelect').disabled=demo
 $('returnToday').hidden=!historical()
-$('quickScan').hidden=$('add').hidden=$('importExcel').hidden=historical()
+$('add').disabled=$('importExcel').disabled=historical()
 $('dailyInfo').textContent=historical()?'History · Viewing, deletion and export apply only to this date.':'Every day starts empty at midnight PHT. Select a previous date to view or export its parcels and media. History uses device storage.'
 $('emptyPC').hidden=!!data.length
 $('mode').textContent=demo?'My register':'View demo';$('demo').hidden=!demo
@@ -269,7 +268,6 @@ $('prev').disabled=!page;$('next').disabled=start+8>=shown.length;$('page').text
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
 $('filter').onchange=$('query').oninput=()=>{page=0;render()}
 $('rows').onclick=e=>edit(shown[e.target.closest('tr').dataset.index])
-$('quickScan').onclick=()=>{if(!db||historical()||$('add').disabled)return;edit();$('scanNow').click()}
 $('add').onclick=()=>edit();$('close').onclick=()=>$('modal').close()
 function edit(p){
 if(historical()&&!p)return
