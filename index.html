@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="13"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-build="14"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
@@ -51,12 +51,10 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 13, check for updates">v13</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 14, check for updates">v14</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
 <div class="cards" id="cards"></div>
-<div class="row between" style="margin-bottom:16px"><button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip?v=9" download>Windows receiver ↓</a></div>
 <div class="row between" style="margin-bottom:12px"><label class="row" style="margin:0">Register <select style="width:auto;margin:0" id="daySelect" aria-label="Register date"></select></label><button hidden id="returnToday">Back to today</button></div>
 <small id="dailyInfo" style="margin-bottom:14px">Every day starts empty at midnight PHT. Select a previous date to view or export its parcels and media. History uses device storage.</small>
-<small id="emptyPC" hidden style="margin-bottom:12px">PC upload needs a parcel in this register. If your records are in the installed app, open it from your home screen and check for updates there.</small>
 <p id="result" role="status"></p><section class="panel"><div class="toolbar row between"><h2>Parcel register</h2><div class="row"><div class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Search parcels" placeholder="Search waybill, owner, address…"></div><select id="filter" aria-label="Filter by status"></select></div></div>
 <div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="blank" class="empty" hidden></div>
@@ -88,6 +86,8 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <div id="directory"><p>One folder per waybill on this device. Download a ZIP to keep a separate copy.</p>
 <input id="folderSearch" type="search" placeholder="Search waybill or owner" aria-label="Search waybill folders">
 <div class="row between"><small id="folderCount"></small><label class="row" style="margin:0"><input type="checkbox" id="withFiles">With files only</label></div>
+<div class="row between" style="margin:14px 0;flex-wrap:wrap"><button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip?v=9" download>Windows receiver ↓</a></div>
+<small id="emptyPC" hidden style="margin-bottom:12px">PC upload needs a parcel in this register. If your records are in the installed app, open it from your home screen and check for updates there.</small>
 <div id="folders"></div></div>
 <div id="folderInfo" hidden>
 <div class="row between"><button id="backFiles">‹ All folders</button><button id="zipFiles" class="primary">Download ZIP</button></div>
@@ -101,7 +101,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v13</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v14</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>

@@ -3,11 +3,12 @@
  let items=[],folder='',links=[],generation=0
  const folderIcon='<svg viewBox="0 0 24 24" fill="#dcf5ee" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>'
  const mediaCount=p=>p.events.reduce((sum,e)=>sum+(e.media?.length||0)+Number(!!e.photo),0)
+ const matchesFolder=(p,q)=>[p.way,p.owner||''].some(s=>s.toLowerCase().includes(q))
  function listing(){
   const q=$('folderSearch').value.trim().toLowerCase()
   let count=0,total=0
   $('folders').innerHTML=data.map((p,i)=>{
-   if(![p.way,p.owner||''].some(s=>s.toLowerCase().includes(q)))return ''
+   if(!matchesFolder(p,q))return ''
    const n=mediaCount(p)
    if($('withFiles').checked&&!n)return ''
    count++;total+=n
@@ -149,15 +150,15 @@
   }
  }
  const filter=$('mediaOnly'),start=$('startZip')
- let sendToPC=false
+ let sendToPC=false,folderQuery=''
  function selected(){
-  return filter.checked?data.filter(p=>mediaCount(p)>0):data.slice()
+  return data.filter(p=>matchesFolder(p,folderQuery)&&(!filter.checked||mediaCount(p)>0))
  }
  function preview(){
   const count=selected().length
   start.disabled=!count
   status.textContent=activeDay+' · '+count+' of '+data.length+' folders selected.'+
-   (count?'':' No photos or videos for this date.')
+   (folderQuery?' Search “'+folderQuery+'”.':'')+(count?'':' No matching folders.')
  }
  filter.onchange=preview
  $('download').onclick=()=>choose(false)
@@ -165,6 +166,7 @@
  function choose(toPC){
   if(!data.length||bulk.open)return
   sendToPC=toPC
+  folderQuery=toPC?$('folderSearch').value.trim().toLowerCase():''
   $('exportTitle').textContent=toPC?'Export & Upload to PC':'Export ZIP'
   $('pairPanel').hidden=save.hidden=bar.hidden=true
   $('exportOptions').hidden=start.hidden=false
