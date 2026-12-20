@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="16"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-build="17"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
@@ -49,13 +49,20 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 #confirmDelete{background:#af2136;color:white;border-color:#af2136}
 #deleteError{color:#af2136}
 </style>
+<link rel="stylesheet" href="./phone.css">
 <header><div class="wrap row between"><div class="brand"><i data-i="box"></i>ParcelGuard</div><div class="row"><span id="offlineState" style="font-size:11px">Preparing offline…</span><button class="mode" id="device">Install app</button><button class="mode" id="mode"></button></div></div></header>
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 16, check for updates">v16</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="row between"><div class="heading"><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 17, check for updates">v17</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><nav class="row actions" aria-label="Parcel actions">
+<button id="manageFiles" aria-label="File manager"><span class="phoneOnly"><i data-i="folder"></i></span><span class="desktopOnly">File manager</span><span class="phoneOnly">Files</span></button>
+<button id="importExcel" aria-label="Import Excel"><span class="phoneOnly"><i data-i="upload"></i></span><span class="desktopOnly">Import Excel</span><span class="phoneOnly">Import</span></button>
+<button id="download" aria-label="Export ZIP"><i data-i="download"></i><span class="desktopOnly">Export ZIP</span><span class="phoneOnly">Export</span></button>
+<button class="primary" id="add" aria-label="Add parcel"><i data-i="plus"></i><span class="desktopOnly">Add parcel</span><span class="phoneOnly">Add</span></button>
+<button id="quickScan" aria-label="Scan waybill"><i data-i="scan"></i>Scan</button>
+</nav></div>
 <div class="cards" id="cards"></div>
-<div class="row between" style="margin-bottom:12px"><label class="row" style="margin:0">Register <select style="width:auto;margin:0" id="daySelect" aria-label="Register date"></select></label><button hidden id="returnToday">Back to today</button></div>
+<div class="row between registerDate" style="margin-bottom:12px"><label class="row" style="margin:0">Register <select style="width:auto;margin:0" id="daySelect" aria-label="Register date"></select></label><button hidden id="returnToday">Back to today</button></div>
 <small id="dailyInfo" style="margin-bottom:14px">Every day starts empty at midnight PHT. Select a previous date to view or export its parcels and media. History uses device storage.</small>
 <p id="result" role="status"></p><section class="panel"><div class="toolbar row between"><h2>Parcel register</h2><div class="row"><div class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Search parcels" placeholder="Search waybill, owner, address…"></div><select id="filter" aria-label="Filter by status"></select></div></div>
 <div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -103,7 +110,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v16</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v17</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
@@ -149,7 +156,11 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 </dialog>
 <script src="vendor/xlsx.full.min.js"></script>
 <script>
-const $=id=>document.getElementById(id), paths={folder:'M3 5h6l3 3h9v12H3z M3 11h18',box:'M12 2 22 7v12l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v12 M7 4.5l10 5V14',download:'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',plus:'M5 12h14M12 5v14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',x:'M5 5l14 14M19 5 5 19',cash:'M2 5h20v14H2z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M5 12h.1 M19 12h.1',truck:'M3 17V5h12v12H8m7-9h4l3 5v4h-2M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',alert:'M12 3 2 21h20z M12 10v4m0 3v.2',arrow:'M9 6l6 6-6 6'}
+const $=id=>document.getElementById(id), paths={scan:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M7 8v8m3-8v8m4-8v8m3-8v8',upload:'M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5',folder:'M3 5h6l3 3h9v12H3z M3 11h18',box:'M12 2 22 7v12l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v12 M7 4.5l10 5V14',download:'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',plus:'M5 12h14M12 5v14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',x:'M5 5l14 14M19 5 5 19',cash:'M2 5h20v14H2z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M5 12h.1 M19 12h.1',truck:'M3 17V5h12v12H8m7-9h4l3 5v4h-2M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',alert:'M12 3 2 21h20z M12 10v4m0 3v.2',arrow:'M9 6l6 6-6 6'}
+const phoneLayout=matchMedia('(max-width:850px),(pointer:coarse) and (max-width:1024px)')
+function searchHint(){$('query').placeholder=phoneLayout.matches?'Search parcels':'Search waybill, owner, address…'}
+phoneLayout.addEventListener('change',searchHint)
+searchHint()
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i))
 const statuses=['Received','In transit','Delivered','On hold','Dispatched','Pending'], colors=['orange','blue','green','red','blue','orange'], form=$('form'),f=form.elements
@@ -239,7 +250,7 @@ const mediaCount=p=>p.events.reduce((sum,e)=>sum+(e.media?.length||0)+Number(!!e
 function render(){
 $('daySelect').disabled=demo
 $('returnToday').hidden=!historical()
-$('add').hidden=$('importExcel').hidden=historical()
+$('quickScan').hidden=$('add').hidden=$('importExcel').hidden=historical()
 $('dailyInfo').textContent=historical()?'History · Viewing, deletion and export apply only to this date.':'Every day starts empty at midnight PHT. Select a previous date to view or export its parcels and media. History uses device storage.'
 $('emptyPC').hidden=!!data.length
 $('mode').textContent=demo?'My register':'View demo';$('demo').hidden=!demo
@@ -249,7 +260,7 @@ const q=$('query').value.trim().toLowerCase()
 shown=data.filter(p=>(!$('filter').selectedIndex||p.events[0].status===$('filter').value)&&[p.way,p.owner,p.address,p.desc,p.events[0].place].some(v=>(v||"").toLowerCase().includes(q)))
 page=Math.min(page,Math.max(0,Math.ceil(shown.length/8)-1))
 const start=page*8
-$('rows').innerHTML=shown.slice(start,start+8).map((p,i)=>{const e=p.events[0], [m,d,...t]=stamp(e.time).split(', ');return '<tr data-index="'+(start+i)+'"><td><button class="way">'+esc(p.way)+'</button>'+'</td><td class="desc">'+esc(p.owner||'—')+'</td><td class="desc">'+esc(p.address||'—')+'</td><td class="desc">'+esc(e.place||'—')+'</td><td>'+tag(e.status)+'</td><td>'+m+', '+d+'<small>'+t.join(' ')+'</small></td><td>'+icon('arrow')+'</td></tr>'}).join('')
+$('rows').innerHTML=shown.slice(start,start+8).map((p,i)=>{const n=mediaCount(p),e=p.events[0], [m,d,...t]=stamp(e.time).split(', ');return '<tr data-index="'+(start+i)+'"><td><button class="way">'+esc(p.way)+'</button>'+'</td><td class="desc">'+esc(p.owner||'—')+'</td><td class="desc">'+esc(p.address||'—')+'</td><td class="desc '+(e.place?'':'noHub')+'">'+esc(e.place||'—')+'</td><td>'+tag(e.status)+'</td><td>'+m+', '+d+'<small>'+t.join(' ')+'</small></td><td><span class="fileBadge">'+n+(n===1?' file':' files')+'</span>'+icon('arrow')+'</td></tr>'}).join('')
 $('blank').hidden=!!shown.length
 $('blank').innerHTML=data.length?'<h2>No matching parcels</h2><button onclick="reset();render()">Clear filters</button>':'<h2>Your register is empty</h2><p>Add the first waybill to start tracking a parcel.</p><button class="primary" onclick="edit()">Add parcel</button>'
 $('count').textContent=shown.length?(start+1)+'–'+Math.min(start+8,shown.length)+' of '+shown.length+' parcels':'0 parcels'
@@ -258,6 +269,7 @@ $('prev').disabled=!page;$('next').disabled=start+8>=shown.length;$('page').text
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
 $('filter').onchange=$('query').oninput=()=>{page=0;render()}
 $('rows').onclick=e=>edit(shown[e.target.closest('tr').dataset.index])
+$('quickScan').onclick=()=>{if(!db||historical()||$('add').disabled)return;edit();$('scanNow').click()}
 $('add').onclick=()=>edit();$('close').onclick=()=>$('modal').close()
 function edit(p){
 if(historical()&&!p)return
