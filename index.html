@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="12"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-build="13"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
@@ -51,7 +51,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 12, check for updates">v12</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export all ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 13, check for updates">v13</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
 <div class="cards" id="cards"></div>
 <div class="row between" style="margin-bottom:16px"><button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip?v=9" download>Windows receiver ↓</a></div>
 <div class="row between" style="margin-bottom:12px"><label class="row" style="margin:0">Register <select style="width:auto;margin:0" id="daySelect" aria-label="Register date"></select></label><button hidden id="returnToday">Back to today</button></div>
@@ -61,9 +61,13 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="blank" class="empty" hidden></div>
 <div class="foot row between"><span id="count"></span><div class="row"><button aria-label="Previous page" id="prev">‹</button><span id="page"></span><button aria-label="Next page" id="next">›</button></div></div></section>
-<small style="margin-top:15px">Stored on this device · No cloud backup · Times shown in Manila (PHT) · ZIP includes the selected day’s parcels and media, even when filtered.</small>
+<small style="margin-top:15px">Stored on this device · No cloud backup · Times shown in Manila (PHT) · ZIP uses its own folder filter for the selected day.</small>
 </main>
-<dialog id="bulkZip"><h2>All parcel folders</h2>
+<dialog id="bulkZip"><h2 id="exportTitle">Export ZIP</h2>
+<section id="exportOptions">
+<label class="row" style="cursor:pointer"><input id="mediaOnly" type="checkbox" checked style="width:20px;height:20px;margin:0">With files only</label>
+<p style="margin-bottom:12px">Include waybills with at least one photo or video. Uncheck to include folders with only parcel details.</p>
+</section>
 <p id="bulkStatus" role="status"></p>
 <progress id="bulkProgress" style="width:100%"></progress>
 <p style="margin:12px 0">This ZIP contains receiver details and evidence. Store it privately.</p>
@@ -74,11 +78,11 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <label>PC address<input id="pcIP" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off"></label>
 <label>Pairing code<input id="pcCode" type="password" autocomplete="off" placeholder="From the receiver window"></label>
 <p>Only the selected day’s parcels and media are included.</p>
-<button id="sendNow" class="primary">Upload all parcels</button>
+<button id="sendNow" class="primary">Upload selected folders</button>
 <p id="pcMessage" role="status"></p>
 <div hidden id="manualPC"><a id="savePG" download="ParcelGuard.pg">Save encrypted transfer file</a>
 <p>Open <b id="pcURL"></b> in the phone browser, choose the saved .pg file and upload. Check the PC window for confirmation. Keep the receiver running.</p></div><hr></section>
-<div class="row between"><button id="closeBulk">Cancel</button><a hidden id="saveBulk" style="color:#007d70;font-weight:bold">Save ZIP</a></div></dialog>
+<div class="row between"><button id="closeBulk">Cancel</button><button class="primary" id="startZip">Download ZIP</button><a hidden id="saveBulk" style="color:#007d70;font-weight:bold">Save ZIP</a></div></dialog>
 <dialog id="manager">
 <div class="row between"><h2>File manager</h2><button class="close" id="closeFiles" aria-label="Close file manager">✕</button></div>
 <div id="directory"><p>One folder per waybill on this device. Download a ZIP to keep a separate copy.</p>
@@ -97,11 +101,11 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v12</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v13</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
-<p>Export all ZIP saves a folder per waybill with parcel details, tracking history and media. Keep the ZIP private.</p>
+<p>Export ZIP saves a folder per waybill with parcel details, tracking history and media. Keep the ZIP private.</p>
 </dialog>
 <dialog id="scanProgress"><h2>Reading waybill</h2><p id="scanMessage" role="status">Preparing image…</p><button style="margin-top:15px" id="cancelScan">Cancel</button></dialog>
 <dialog id="deleteDialog" aria-labelledby="deleteTitle">

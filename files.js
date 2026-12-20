@@ -2,12 +2,13 @@
  const manager=$('manager'), tiles=$('tiles'), zip=$('zipFiles')
  let items=[],folder='',links=[],generation=0
  const folderIcon='<svg viewBox="0 0 24 24" fill="#dcf5ee" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>'
+ const mediaCount=p=>p.events.reduce((sum,e)=>sum+(e.media?.length||0)+Number(!!e.photo),0)
  function listing(){
   const q=$('folderSearch').value.trim().toLowerCase()
   let count=0,total=0
   $('folders').innerHTML=data.map((p,i)=>{
    if(![p.way,p.owner||''].some(s=>s.toLowerCase().includes(q)))return ''
-   const n=p.events.reduce((sum,e)=>sum+(e.media?.length||0)+Number(!!e.photo),0)
+   const n=mediaCount(p)
    if($('withFiles').checked&&!n)return ''
    count++;total+=n
    return '<button data-folder="'+i+'">'+folderIcon+'<span>'+esc(p.way)+'<small>'+esc(p.owner||'No owner listed')+' · '+n+(n===1?' file':' files')+'</small></span></button>'
@@ -147,17 +148,41 @@
    save.removeAttribute('href')
   }
  }
- $('download').onclick=()=>exportAll(false)
- $('sendPC').onclick=()=>exportAll(true)
- async function exportAll(toPC){
+ const filter=$('mediaOnly'),start=$('startZip')
+ let sendToPC=false
+ function selected(){
+  return filter.checked?data.filter(p=>mediaCount(p)>0):data.slice()
+ }
+ function preview(){
+  const count=selected().length
+  start.disabled=!count
+  status.textContent=activeDay+' · '+count+' of '+data.length+' folders selected.'+
+   (count?'':' No photos or videos for this date.')
+ }
+ filter.onchange=preview
+ $('download').onclick=()=>choose(false)
+ $('sendPC').onclick=()=>choose(true)
+ function choose(toPC){
   if(!data.length||bulk.open)return
-  $('pairPanel').hidden=true
-  const parcels=data.slice(),id=++generation
+  sendToPC=toPC
+  $('exportTitle').textContent=toPC?'Export & Upload to PC':'Export ZIP'
+  $('pairPanel').hidden=save.hidden=bar.hidden=true
+  $('exportOptions').hidden=start.hidden=false
+  start.textContent=toPC?'Continue to PC':'Download ZIP'
+  $('closeBulk').textContent='Cancel'
+  filter.checked=true
+  preview()
+  bulk.showModal()
+ }
+ start.onclick=async()=>{
+  const parcels=selected(),toPC=sendToPC
+  if(!parcels.length||start.hidden)return
+  $('exportOptions').hidden=start.hidden=true
+  const id=++generation
   const entries=[],used=new Set()
   status.textContent='Preparing '+parcels.length+' folders…'
   save.hidden=true;bar.hidden=false;bar.removeAttribute('value')
   $('closeBulk').textContent='Cancel'
-  bulk.showModal()
   try{
    for(const [index,p] of parcels.entries()){
     if(index%20===0)await new Promise(resolve=>setTimeout(resolve,0))
@@ -174,7 +199,7 @@
    const blob=await archive(entries,id,n=>{bar.value=n})
    if(id!==generation)return
    const date=fileStamp()
-   save.download=date+'-'+(demo?'Demo-':historical()?'Register-'+activeDay+'-':'')+'High-Value-Parcels.zip'
+   save.download=date+'-'+(demo?'Demo-':historical()?'Register-'+activeDay+'-':'')+'High-Value-Parcels'+(filter.checked?'-With-Files':'')+'.zip'
    save.href=URL.createObjectURL(blob);save.hidden=false
    status.textContent=parcels.length+' folders · '+entries.length+' files · '+(blob.size/1048576).toFixed(2)+' MB. If the download does not start, tap Save ZIP.'
    if(toPC){
