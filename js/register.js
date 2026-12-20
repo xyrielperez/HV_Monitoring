@@ -21,23 +21,8 @@ function render() {
   $('mode').textContent = demo ? 'My register' : 'View demo'
   $('demo').hidden = !demo
   const withFiles = data.filter((p) => mediaCount(p) > 0).length
-  $('cards').innerHTML = [
-    ['Total parcels', data.length, 'box', 'blue'],
-    ['Waybills with files', withFiles, 'folder', 'green'],
-  ]
-    .map(
-      ([name, n, i, c]) =>
-        '<div class="card"><div class="row between">' +
-        name +
-        '<span class="icon ' +
-        c +
-        '">' +
-        icon(i) +
-        '</span></div><strong>' +
-        n +
-        '</strong></div>',
-    )
-    .join('')
+  $('totalCount').textContent = data.length.toLocaleString()
+  $('filesCount').textContent = withFiles.toLocaleString()
   const q = $('query').value.trim().toLowerCase()
   shown = data.filter(
     (p) =>
@@ -46,6 +31,7 @@ function render() {
         (v || '').toLowerCase().includes(q),
       ),
   )
+  $('registerCount').textContent = shown.length
   page = Math.min(page, Math.max(0, Math.ceil(shown.length / 8) - 1))
   const start = page * 8
   $('rows').innerHTML = shown
@@ -63,6 +49,9 @@ function render() {
         '</td><td class="desc">' +
         esc(p.owner || '—') +
         '</td><td class="desc">' +
+        '<span class="addressPin">' +
+        icon('pin') +
+        '</span>' +
         esc(p.address || '—') +
         '</td><td class="desc ' +
         (e.place ? '' : 'noHub') +
@@ -77,6 +66,7 @@ function render() {
         '<small>' +
         t.join(' ') +
         '</small></td><td><span class="fileBadge">' +
+        icon('folder') +
         n +
         (n === 1 ? ' file' : ' files') +
         '</span>' +
@@ -87,8 +77,16 @@ function render() {
     .join('')
   $('blank').hidden = !!shown.length
   $('blank').innerHTML = data.length
-    ? '<h2>No matching parcels</h2><button onclick="reset();render()">Clear filters</button>'
-    : '<h2>Your register is empty</h2><p>Add the first waybill to start tracking a parcel.</p><button class="primary" onclick="edit()">Add parcel</button>'
+    ? '<div class="emptySymbol">' +
+      icon('search') +
+      '</div><h2>No matching parcels</h2><button onclick="reset();render()">Clear filters</button>'
+    : '<div class="emptySymbol">' +
+      icon('box') +
+      '</div><h2>No parcels yet</h2><p>Scan a waybill or import your daily parcel list.</p><div class="row emptyActions"><button class="primary" onclick="edit()">' +
+      icon('plus') +
+      'Add parcel</button><button onclick="$(&quot;importExcel&quot;).click()">' +
+      icon('upload') +
+      'Import Excel</button></div>'
   $('count').textContent = shown.length
     ? start + 1 + '–' + Math.min(start + 8, shown.length) + ' of ' + shown.length + ' parcels'
     : '0 parcels'

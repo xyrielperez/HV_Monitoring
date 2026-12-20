@@ -538,3 +538,229 @@ body.inSection #bulkZip #startZip {
 .actions[inert] {
   opacity: 0.6;
 }
+
+@media (max-width: 850px), (pointer: coarse) and (max-width: 1024px) {
+  header .wrap {
+    padding: 8px 0 17px;
+    min-height: 68px;
+  }
+  #offlineState {
+    bottom: 5px;
+    left: 3px;
+    font-size: 10px !important;
+  }
+  header .brand {
+    font-size: 18px;
+  }
+  header .brand svg {
+    width: 26px;
+  }
+  .overview {
+    padding: 21px 0 15px;
+    gap: 0;
+  }
+  .overview::before {
+    bottom: -43px;
+  }
+  .heroTitle {
+    gap: 6px;
+  }
+  .registerDate {
+    margin-top: 2px;
+  }
+  .registerDate label {
+    margin: 0;
+  }
+  #daySelect {
+    font-size: 14px;
+    min-height: 35px;
+  }
+  .cards {
+    margin: 0 0 16px;
+    gap: 11px;
+  }
+  .card {
+    border-radius: 14px;
+    padding: 15px;
+    min-height: 100px;
+    display: block;
+  }
+  .card span {
+    font-size: 13px;
+  }
+  .card strong {
+    margin-top: 11px;
+    font-size: 28px;
+    max-width: 65%;
+    overflow-wrap: anywhere;
+  }
+  .metricArt {
+    position: absolute;
+    bottom: 7px;
+    right: 8px;
+    height: 50px;
+    width: 60px;
+    z-index: -1;
+  }
+  .toolbar {
+    padding: 15px;
+    gap: 12px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+  }
+  .panel {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  #rows {
+    background: transparent;
+    gap: 11px;
+    padding: 12px 0;
+  }
+  #rows tr {
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    padding: 15px;
+    gap: 4px 6px;
+  }
+  #rows .way {
+    color: #006e68;
+    letter-spacing: 0.12px;
+  }
+  #rows td:nth-child(2) {
+    font-size: 15px;
+    margin-top: 6px;
+  }
+  #rows td:nth-child(3) {
+    line-height: 1.45;
+    font-size: 13px;
+  }
+  .addressPin {
+    display: inline-block;
+    vertical-align: -3px;
+    margin-right: 5px;
+    color: #70879c;
+  }
+  .addressPin svg,
+  .fileBadge svg {
+    width: 15px;
+    height: 15px;
+  }
+  .fileBadge {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+  #rows td:nth-child(4) {
+    margin-top: 3px;
+  }
+  #rows td:nth-child(6),
+  #rows td:last-child {
+    padding-top: 11px;
+    margin-top: 9px;
+  }
+  .foot,
+  .empty {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+  }
+  .empty {
+    padding: 32px 10px;
+    margin-top: 12px;
+  }
+  .emptyActions button {
+    font-size: 13px;
+    padding: 11px;
+    gap: 6px;
+  }
+  .foot {
+    margin-top: 0;
+  }
+  .panel:has(#rows:empty) .foot {
+    display: none;
+  }
+  .actions {
+    box-shadow: 0 -4px 24px #142c420e;
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  }
+  .actions #home[aria-current='page'],
+  body.inSection .actions button[aria-current='page'] {
+    background: #e4f6f2;
+    box-shadow: none;
+    color: #006b61;
+    border-radius: 12px;
+  }
+  #quickScan {
+    background: linear-gradient(135deg, #00897b, #00685f);
+    box-shadow: 0 3px 8px #006f6036;
+  }
+  .actions button:active,
+  .actions button:hover {
+    color: #006b61;
+    background: #e4f6f2;
+  }
+  #quickScan:hover {
+    color: white;
+  }
+  dialog input:not([type='checkbox']),
+  dialog select,
+  dialog textarea {
+    font-size: 16px;
+  }
+  body.inSection dialog.mobilePage > .row:first-child {
+    margin-bottom: 18px;
+    min-height: 66px;
+  }
+  #scanTools button {
+    min-width: 116px;
+  }
+  #form label {
+    margin: 16px 0;
+  }
+  #manager #sendPC {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  #manager #directory a {
+    font-size: 13px;
+  }
+  #manager #folders button {
+    padding: 14px;
+  }
+  #bulkZip #exportOptions {
+    background: #f1f8f7;
+    border-radius: 13px;
+    padding: 14px;
+    margin-bottom: 15px;
+  }
+  #exportOptions label {
+    margin: 0 0 8px;
+  }
+  #commit {
+    width: 100%;
+  }
+}
+@media (max-width: 370px) {
+  .card {
+    padding: 12px;
+    min-height: 92px;
+  }
+  .card span {
+    font-size: 12px;
+  }
+  .metricArt {
+    width: 48px;
+    height: 40px;
+  }
+  .heroTitle h1 {
+    font-size: 19px;
+  }
+  .emptyActions button {
+    padding-inline: 8px;
+  }
+}

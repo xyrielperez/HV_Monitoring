@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-build="22">
+<html lang="en" data-build="23">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
-    <meta name="theme-color" content="#112540" />
+    <meta name="theme-color" content="#10273d" />
     <title>ParcelGuard | High-value parcels</title>
     <link rel="stylesheet" href="./css/app.css" />
     <link rel="stylesheet" href="./css/phone.css" />
@@ -17,7 +17,7 @@
           <i data-i="box"></i>
           ParcelGuard
         </div>
-        <div class="row">
+        <div class="row account">
           <span id="offlineState" style="font-size: 11px">Preparing offline…</span>
           <button class="mode" id="device">Install app</button>
           <button class="mode" id="mode"></button>
@@ -31,10 +31,8 @@
           <button onclick="location.reload()">Reload app</button>
         </div>
       </div>
-      <div class="notice orange" id="demo" hidden>
-        Demo mode · Sample records and changes are kept separate from your register.
-      </div>
-      <div class="row between">
+      <div class="notice orange" id="demo" hidden>Demo mode · Sample parcels only</div>
+      <div class="row between overview">
         <div class="heading">
           <div class="row between heroTitle">
             <h1>High-value parcels</h1>
@@ -43,21 +41,13 @@
               Add parcel
             </button>
           </div>
-          <div class="row heroMeta">
-            <button
-              id="versionInfo"
-              style="
-                display: inline-flex;
-                vertical-align: middle;
-                padding: 3px 9px;
-                font-size: 13px;
-                color: #007d70;
-              "
-              aria-label="Version 22, check for updates"
-            >
-              v22
-            </button>
-            <p>Monitor waybills, owners and delivery updates.</p>
+          <div class="row registerDate">
+            <label class="row">
+              <i data-i="calendar"></i>
+              <select id="daySelect" aria-label="Register date"></select>
+              <i data-i="down"></i>
+            </label>
+            <button hidden id="returnToday">Back to today</button>
           </div>
         </div>
         <nav class="row actions" aria-label="Parcel actions">
@@ -66,7 +56,7 @@
             Home
           </button>
           <button id="manageFiles" aria-label="File manager">
-            <span class="phoneOnly"><i data-i="folder"></i></span>
+            <i data-i="folder"></i>
             <span class="desktopOnly">File manager</span>
             <span class="phoneOnly">Files</span>
           </button>
@@ -75,7 +65,7 @@
             Scan
           </button>
           <button id="importExcel" aria-label="Import Excel">
-            <span class="phoneOnly"><i data-i="upload"></i></span>
+            <i data-i="upload"></i>
             <span class="desktopOnly">Import Excel</span>
             <span class="phoneOnly">Import</span>
           </button>
@@ -86,26 +76,66 @@
           </button>
         </nav>
       </div>
-      <div hidden id="resumeRow" class="row between notice green" style="margin-top: 12px">
+      <div class="cards" id="cards">
+        <div class="card parcels">
+          <div>
+            <span>Total parcels</span>
+            <strong id="totalCount">0</strong>
+          </div>
+          <svg class="metricArt" aria-hidden="true" viewBox="0 0 110 90">
+            <path fill="#dbe9ff" d="M4 64 55 41l51 23-51 24z" />
+            <path fill="#6c9cec" d="M17 23 55 41v40L17 62z" />
+            <path fill="#3669bc" d="m55 41 38-18v39L55 81z" />
+            <path fill="#a9ceff" d="M17 23 55 5l38 18-38 18z" />
+            <path fill="#e1efff" d="m32 16 10-5 38 18-10 5z" />
+            <path fill="#b7d6ff" d="M70 34 80 29v16l-5-1-5 6z" />
+            <path fill="#f4faff" d="m24 44 18 9v13l-18-9z" />
+            <path stroke="#3a65a5" stroke-width="2" d="M28 50v6m4-4v6m5-4v6" />
+          </svg>
+        </div>
+        <div class="card evidence">
+          <div>
+            <span>Waybills with files</span>
+            <strong id="filesCount">0</strong>
+          </div>
+          <svg class="metricArt" aria-hidden="true" viewBox="0 0 110 90">
+            <path fill="#c3eee5" d="m4 65 64-14 38 17-63 18z" />
+            <g transform="rotate(-9 55 45)">
+              <path
+                fill="#087f76"
+                d="M13 64V18q0-5 5-5h21l9 10h42q5 0 5 5v40q0 6-6 6H22q-9 0-9-10"
+              />
+              <rect x="21" y="23" width="64" height="39" rx="4" fill="#b7e9dd" />
+              <rect x="30" y="28" width="57" height="38" rx="3" fill="white" />
+              <path d="M37 35h26M37 41h40" stroke="#a2c8c3" stroke-width="3" />
+              <path
+                fill="#3bb8a5"
+                d="m13 63 8-20q1-4 6-4h71q6 0 4 6l-9 24q-1 5-7 5H21q-11 0-8-11"
+              />
+              <circle cx="80" cy="65" r="15" fill="#096b61" stroke="white" stroke-width="3" />
+              <path
+                d="m74 65 4 4 8-8"
+                fill="none"
+                stroke="white"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div hidden id="resumeRow" class="row between notice green">
         <span id="draftLabel"></span>
         <button id="resumeDraft">Resume</button>
       </div>
-      <div class="cards" id="cards"></div>
-      <div class="row between registerDate" style="margin-bottom: 12px">
-        <label class="row" style="margin: 0">
-          Register
-          <select style="width: auto; margin: 0" id="daySelect" aria-label="Register date"></select>
-        </label>
-        <button hidden id="returnToday">Back to today</button>
-      </div>
-      <small id="dailyInfo" style="margin-bottom: 14px">
-        Every day starts empty at midnight PHT. Select a previous date to view or export its parcels
-        and media. History uses device storage.
-      </small>
       <p id="result" role="status"></p>
       <section class="panel">
         <div class="toolbar row between">
-          <h2>Parcel register</h2>
+          <h2 class="row">
+            Parcel register
+            <span id="registerCount"></span>
+          </h2>
           <div class="row">
             <div class="search">
               <i data-i="search"></i>
@@ -123,8 +153,8 @@
           <table>
             <thead>
               <tr>
-                <th>Waybill Number</th>
-                <th>Name of the Owner</th>
+                <th>Waybill number</th>
+                <th>Receiver</th>
                 <th>Address</th>
                 <th>Last location</th>
                 <th>Status</th>
@@ -145,10 +175,16 @@
           </div>
         </div>
       </section>
-      <small style="margin-top: 15px">
-        Stored on this device · No cloud backup · Times shown in Manila (PHT) · ZIP uses its own
-        folder filter for the selected day.
-      </small>
+      <footer>
+        <div class="row between">
+          <span class="row">
+            <i data-i="device"></i>
+            Stored on this device · Manila time (PHT)
+          </span>
+          <button id="versionInfo" aria-label="Version 23, check for updates">v23</button>
+        </div>
+        <small id="dailyInfo"></small>
+      </footer>
     </main>
     <dialog id="bulkZip">
       <div class="row between">
@@ -225,7 +261,7 @@
         <button class="close" id="closeFiles" aria-label="Close file manager">✕</button>
       </div>
       <div id="directory">
-        <p>One folder per waybill on this device. Download a ZIP to keep a separate copy.</p>
+        <p>Browse photos and videos by waybill.</p>
         <input
           id="folderSearch"
           type="search"
@@ -240,7 +276,10 @@
           </label>
         </div>
         <div class="row between" style="margin: 14px 0; flex-wrap: wrap">
-          <button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button>
+          <button id="sendPC" class="primary" disabled>
+            <i data-i="upload"></i>
+            Export &amp; Upload to PC
+          </button>
           <a style="color: #007d70" href="ParcelGuard-Windows.zip?v=9" download>
             Windows receiver ↓
           </a>
@@ -293,7 +332,7 @@
       </div>
       <hr />
       <div class="row between">
-        <b>ParcelGuard · v22</b>
+        <b>ParcelGuard · v23</b>
         <button id="checkUpdate">Check for updates</button>
       </div>
       <small id="updateStatus" role="status"></small>
@@ -345,7 +384,10 @@
               <i data-i="scan"></i>
               Scan waybill
             </button>
-            <button type="button" id="scanExisting">Choose photo</button>
+            <button type="button" id="scanExisting">
+              <i data-i="photo"></i>
+              Choose photo
+            </button>
           </div>
           <small>
             Frame the full label upright with the barcode, receiver and address in focus. Processed
@@ -358,15 +400,25 @@
         <div id="newFields">
           <label>
             Waybill number
-            <input name="way" required maxlength="70" pattern=".*\S.*" />
+            <input
+              name="way"
+              placeholder="Enter or scan a waybill"
+              required
+              maxlength="70"
+              pattern=".*\S.*"
+            />
           </label>
           <label>
-            Receiver name (owner)
-            <input name="owner" maxlength="200" />
+            Receiver name
+            <input name="owner" placeholder="Full name" maxlength="200" />
           </label>
           <label>
             Address
-            <textarea name="address" maxlength="500"></textarea>
+            <textarea
+              name="address"
+              placeholder="Street, barangay, city or municipality"
+              maxlength="500"
+            ></textarea>
           </label>
           <details>
             <summary>Optional parcel details</summary>
@@ -408,7 +460,10 @@
           Starting index number
           <input name="seq" type="number" min="1" max="999999999" value="1" required />
         </label>
-        <button type="button" class="primary" id="launch">Open camera</button>
+        <button type="button" class="primary" id="launch">
+          <i data-i="camera"></i>
+          Open camera
+        </button>
         <small>
           Tap Photo repeatedly or start and stop each silent video. Tap Done to review, then save
           the parcel to keep all captures.
@@ -462,7 +517,7 @@
             <tr>
               <th><input id="allRows" type="checkbox" aria-label="Select all valid rows" /></th>
               <th>Row</th>
-              <th>Waybill Number</th>
+              <th>Waybill number</th>
               <th>Name of the Owner</th>
               <th>Address</th>
               <th>Check</th>
