@@ -2,6 +2,7 @@
  const manager=$('manager'), tiles=$('tiles'), zip=$('zipFiles')
  let items=[],folder='',links=[],generation=0
  const folderIcon='<svg viewBox="0 0 24 24" fill="#dcf5ee" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>'
+ const addressOf=p=>p.address?.trim()||'No address listed'
  const matchesFolder=(p,q)=>[p.way,p.owner||''].some(s=>s.toLowerCase().includes(q))
  function listing(){
   const q=$('folderSearch').value.trim().toLowerCase()
@@ -11,7 +12,7 @@
    const n=mediaCount(p)
    if($('withFiles').checked&&!n)return ''
    count++;total+=n
-   return '<button data-folder="'+i+'">'+folderIcon+'<span>'+esc(p.way)+'<small>'+esc(p.owner||'No owner listed')+' · '+n+(n===1?' file':' files')+'</small></span></button>'
+   return '<button data-folder="'+i+'">'+folderIcon+'<span>'+esc(p.way)+'<small>'+esc(p.owner||'No owner listed')+'</small><small class="folderAddress">'+esc(addressOf(p))+'</small><small>'+n+(n===1?' file':' files')+'</small></span></button>'
   }).join('')||'<p>No matching folders.</p>'
   $('folderCount').textContent=(demo?'Demo · ':'')+count+(count===1?' folder · ':' folders · ')+total+(total===1?' file':' files')
  }
@@ -63,6 +64,7 @@
   const p=data[btn.dataset.folder]
   folder=folderName(p.way)
   $('directory').hidden=true;$('folderInfo').hidden=false
+  $('folderAddress').textContent=addressOf(p)
   $('folderName').textContent=p.way+' · '+(p.owner||'No owner listed')
   $('zipStatus').textContent=''
   items=contents(p,folder).entries

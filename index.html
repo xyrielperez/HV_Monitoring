@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="15"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-build="16"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
@@ -35,6 +35,8 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 #folders button{text-align:left;justify-content:start;overflow-wrap:anywhere}
 #folders svg{color:#007d70;width:28px;height:28px}
 #folders small{font-weight:400}
+#folders button span{min-width:0}
+.folderAddress{white-space:pre-line;overflow-wrap:anywhere;margin-bottom:4px}
 #tiles figure{margin:0;padding:10px;border:1px solid #d7deea;border-radius:10px;overflow-wrap:anywhere}
 #tiles img,#tiles video{display:block;height:210px;object-fit:contain;background:#112540;margin-bottom:10px}
 #folderName{overflow-wrap:anywhere}
@@ -51,7 +53,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 15, check for updates">v15</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 16, check for updates">v16</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
 <div class="cards" id="cards"></div>
 <div class="row between" style="margin-bottom:12px"><label class="row" style="margin:0">Register <select style="width:auto;margin:0" id="daySelect" aria-label="Register date"></select></label><button hidden id="returnToday">Back to today</button></div>
 <small id="dailyInfo" style="margin-bottom:14px">Every day starts empty at midnight PHT. Select a previous date to view or export its parcels and media. History uses device storage.</small>
@@ -91,7 +93,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <div id="folders"></div></div>
 <div id="folderInfo" hidden>
 <div class="row between"><button id="backFiles">‹ All folders</button><button id="zipFiles" class="primary">Download ZIP</button></div>
-<h2 id="folderName" style="margin-top:15px"></h2><p id="fileCount"></p><div id="zipStatus" role="status"></div><div id="tiles"></div>
+<h2 id="folderName" style="margin-top:15px"></h2><p id="folderAddress" class="folderAddress"></p><p id="fileCount"></p><div id="zipStatus" role="status"></div><div id="tiles"></div>
 </div></dialog>
 <dialog id="fullPhoto"><div class="row between"><a id="photoLink">Download photo</a><button id="closePhoto">Close</button></div><img alt="Full parcel photo" id="bigPhoto"></dialog>
 <dialog id="deviceInfo">
@@ -101,7 +103,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v15</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v16</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
