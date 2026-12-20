@@ -1,535 +1,494 @@
 <!doctype html>
-<html lang="en" data-build="21"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
-<title>ParcelGuard | High-value parcels</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#172843;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}header{background:#112540;color:white}.wrap{width:min(1200px,93%);margin:auto}.row,button,.brand,.tag{display:flex;align-items:center;gap:10px}.between{justify-content:space-between;flex-wrap:wrap}header .wrap{min-height:74px}.brand{font-size:21px;letter-spacing:-.7px;font-weight:750}.brand svg{color:#54e2c2;width:34px;height:34px}svg{width:18px;height:18px;flex:none}button,input,select,textarea{font:inherit;border:1px solid #d7deea;border-radius:8px;background:white;color:inherit;padding:10px 14px}button{cursor:pointer;font-weight:600;justify-content:center}button:hover{filter:brightness(.95);border-color:#86a2b9}button:disabled{opacity:.45;cursor:default}.primary{background:#007d70;color:white;border-color:transparent}.mode{background:#203856;color:white;border-color:#40526b;font-size:13px}main{padding:34px 0}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}small,.muted,p{color:#66758b}small{display:block;font-size:12px}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:24px 0}.panel,.card,dialog{background:white;border:1px solid #e0e6ef;border-radius:14px;box-shadow:0 3px 6px #10254404}.card{display:block;text-align:left;padding:19px;font-weight:500;color:#55647b}.card strong{display:block;font-size:28px;color:#132741;letter-spacing:-.8px;margin-top:7px}.icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px}.blue{background:#eaf1ff;color:#3065ce}.green{background:#def7ef;color:#087561}.orange{background:#fff2dc;color:#a76108}.red{background:#ffe8ea;color:#bd374c}.panel{overflow:hidden}.toolbar{padding:20px}.search{position:relative;flex:1}.search svg{position:absolute;top:12px;left:12px;color:#8493a6}.search input{width:100%;padding-left:39px;min-width:260px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:17px 19px;border-block:1px solid #e8edf4}th{font-size:11px;text-transform:uppercase;letter-spacing:.65px;background:#f8fafd;color:#607089}tbody tr{cursor:pointer}tbody tr:hover{background:#f6fbfb}.way{color:#125c68;border:none;padding:0;background:transparent}.desc{max-width:245px;overflow:hidden;text-overflow:ellipsis}.tag{display:inline-flex;gap:6px;padding:4px 10px;border-radius:30px;font-size:12px;font-weight:600}.tag:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.foot{padding:14px 20px;color:#63728a;font-size:13px}.foot button{padding:6px}.empty{text-align:center;padding:55px 10px}.empty button{margin:16px auto}.notice{padding:10px 16px;border-radius:8px;margin-bottom:18px}dialog{width:min(520px,95%);padding:24px;color:inherit;max-height:92vh;overflow:auto}dialog::backdrop{background:#091b3666}label{display:block;font-weight:600;margin:14px 0;font-size:13px}label>*{display:block;width:100%;margin-top:5px;font-weight:400}textarea{resize:vertical}.close{border:none;padding:4px}.event{border-left:2px solid #8dd5cb;padding:0 12px 18px;overflow-wrap:anywhere}.event img,#preview{max-width:100%;border-radius:8px;margin-top:8px}dialog p,dialog h2{overflow-wrap:anywhere}hr{border:none;border-top:1px solid #e4eaf1;margin:20px 0}#error{color:#b42c42}input:focus,textarea:focus,select:focus{outline:2px solid #50bcaf}
-@media(max-width:850px){.cards{grid-template-columns:1fr 1fr;gap:10px}.card{padding:12px}.card strong{font-size:21px;overflow-wrap:anywhere}.toolbar>.row{flex-wrap:wrap;width:100%}.search input{min-width:180px}.toolbar{padding:14px}header small{display:none}h1{font-size:24px}main{padding:22px 0}.brand{font-size:18px}.icon{width:26px;height:26px}.card{font-size:12px}.actions{margin-top:8px}}
-#camera{background:#080d15;color:white;width:min(760px,98%);padding:12px}
-#frame{width:100%;max-height:65dvh;object-fit:contain}
-#camera button{color:#172843;padding:10px 4px;touch-action:manipulation;min-height:48px}
-#camera .controls{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}
-#camera #snap{background:#64edd1;border:0}
-#captureCount{text-align:center;color:#64edd1;font-size:13px;margin:6px 0}
-#cameraError{color:#ffc9bf;text-align:center;font-size:13px}
-@media(max-height:530px){#frame{max-height:46dvh}}
-#camera #record{background:#b82640;color:white;border:0}
-#sensors{color:#cbd9ed;text-align:center;margin:8px}
-figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figure small{overflow-wrap:anywhere;margin:6px 0}figure a{color:#007d70}
-#importer{width:min(940px,96%)}
-#importer .scroll{max-height:43vh;margin:15px 0}
-#importer td,#importer th{padding:10px}
-#importer th{position:sticky;top:0}
-#importer tr{cursor:default}
-#importer a{color:#007d70}
-.actions{flex-wrap:wrap}
-@media(max-width:550px){.actions button{font-size:12px;padding:9px 8px;gap:4px}}
-[hidden]{display:none!important}
-#deviceInfo p{margin:12px 0}
-#offlineState{color:#78ead2}
-@media(max-width:550px){header .wrap{gap:3px;position:relative;padding-bottom:15px}header .row{gap:5px}#offlineState{position:absolute;bottom:3px;left:0}.mode{padding:8px 6px;font-size:11px}.brand{font-size:16px;gap:4px}.brand svg{width:25px}.actions{width:100%}.actions button{flex:auto}button,input,textarea,select{max-width:100%}input,textarea,select{font-size:16px}#camera button{font-size:12px}}
-#manager{width:min(850px,96%);padding:18px}
-#manager a{color:#007d70;font-weight:600}
-#folderSearch{width:100%;margin:12px 0}
-#folders,#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin-top:12px}
-#folders button{text-align:left;justify-content:start;overflow-wrap:anywhere}
-#folders svg{color:#007d70;width:28px;height:28px}
-#folders small{font-weight:400}
-#folders button span{min-width:0}
-.folderAddress{white-space:pre-line;overflow-wrap:anywhere;margin-bottom:4px}
-#tiles figure{margin:0;padding:10px;border:1px solid #d7deea;border-radius:10px;overflow-wrap:anywhere}
-#tiles img,#tiles video{display:block;height:210px;object-fit:contain;background:#112540;margin-bottom:10px}
-#folderName{overflow-wrap:anywhere}
-#folderInfo{margin:15px 0}
-#fullPhoto{width:min(980px,98%);padding:10px}
-#fullPhoto img{max-width:100%;max-height:78dvh;display:block;margin:auto}
-@media(max-width:550px){.actions button{flex:1 1 44%}}
-#deleteParcel{color:#b42337;border-color:#efc8cf;padding:7px 10px;font-size:13px}
-#deleteSummary{margin:14px 0;overflow-wrap:anywhere}
-#confirmDelete{background:#af2136;color:white;border-color:#af2136}
-#deleteError{color:#af2136}
-</style>
-<link rel="stylesheet" href="./phone.css">
-<header><div class="wrap row between"><div class="brand"><i data-i="box"></i>ParcelGuard</div><div class="row"><span id="offlineState" style="font-size:11px">Preparing offline…</span><button class="mode" id="device">Install app</button><button class="mode" id="mode"></button></div></div></header>
-<main class="wrap">
-<div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
-<div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div class="heading"><div class="row between heroTitle"><h1>High-value parcels</h1><button class="primary" id="add" aria-label="Add parcel"><i data-i="plus"></i>Add parcel</button></div><div class="row heroMeta"><button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 21, check for updates">v21</button><p>Monitor waybills, owners and delivery updates.</p></div></div><nav class="row actions" aria-label="Parcel actions">
-<button id="home" class="phoneOnly" aria-label="Home" aria-current="page"><i data-i="home"></i>Home</button>
-<button id="manageFiles" aria-label="File manager"><span class="phoneOnly"><i data-i="folder"></i></span><span class="desktopOnly">File manager</span><span class="phoneOnly">Files</span></button>
-<button id="quickScan" aria-label="Scan waybill"><i data-i="scan"></i>Scan</button>
-<button id="importExcel" aria-label="Import Excel"><span class="phoneOnly"><i data-i="upload"></i></span><span class="desktopOnly">Import Excel</span><span class="phoneOnly">Import</span></button>
-<button id="download" aria-label="Export ZIP"><i data-i="download"></i><span class="desktopOnly">Export ZIP</span><span class="phoneOnly">Export</span></button>
-</nav></div>
-<div hidden id="resumeRow" class="row between notice green" style="margin-top:12px"><span id="draftLabel"></span><button id="resumeDraft">Resume</button></div>
-<div class="cards" id="cards"></div>
-<div class="row between registerDate" style="margin-bottom:12px"><label class="row" style="margin:0">Register <select style="width:auto;margin:0" id="daySelect" aria-label="Register date"></select></label><button hidden id="returnToday">Back to today</button></div>
-<small id="dailyInfo" style="margin-bottom:14px">Every day starts empty at midnight PHT. Select a previous date to view or export its parcels and media. History uses device storage.</small>
-<p id="result" role="status"></p><section class="panel"><div class="toolbar row between"><h2>Parcel register</h2><div class="row"><div class="search"><i data-i="search"></i><input type="search" id="query" aria-label="Search parcels" placeholder="Search waybill, owner, address…"></div><select id="filter" aria-label="Filter by status"></select></div></div>
-<div class="scroll"><table><thead><tr><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Last location</th><th>Status</th><th>Last update ↓</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-<div id="blank" class="empty" hidden></div>
-<div class="foot row between"><span id="count"></span><div class="row"><button aria-label="Previous page" id="prev">‹</button><span id="page"></span><button aria-label="Next page" id="next">›</button></div></div></section>
-<small style="margin-top:15px">Stored on this device · No cloud backup · Times shown in Manila (PHT) · ZIP uses its own folder filter for the selected day.</small>
-</main>
-<dialog id="bulkZip"><div class="row between"><h2 id="exportTitle">Export ZIP</h2><button class="phoneOnly close" onclick="$('closeBulk').click()" aria-label="Close export">×</button></div>
-<section id="exportOptions">
-<label class="row" style="cursor:pointer"><input id="mediaOnly" type="checkbox" checked style="width:20px;height:20px;margin:0">With files only</label>
-<p style="margin-bottom:12px">Include waybills with at least one photo or video. Uncheck to include folders with only parcel details.</p>
-</section>
-<p id="bulkStatus" role="status"></p>
-<progress id="bulkProgress" style="width:100%"></progress>
-<p style="margin:12px 0">This ZIP contains receiver details and evidence. Store it privately.</p>
-<section hidden id="pairPanel">
-<hr><h2>Send to Windows</h2>
-<p>Run ParcelGuard.exe on the same private Wi-Fi. Scan the QR shown on the PC or enter its details below.</p>
-<button id="pairScan">Scan PC QR</button><input type="file" accept="image/*" capture="environment" hidden id="pairImage">
-<label>PC address<input id="pcIP" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off"></label>
-<label>Pairing code<input id="pcCode" type="password" autocomplete="off" placeholder="From the receiver window"></label>
-<p>Only the selected day’s parcels and media are included.</p>
-<button id="sendNow" class="primary">Upload selected folders</button>
-<p id="pcMessage" role="status"></p>
-<div hidden id="manualPC"><a id="savePG" download="ParcelGuard.pg">Save encrypted transfer file</a>
-<p>Open <b id="pcURL"></b> in the phone browser, choose the saved .pg file and upload. Check the PC window for confirmation. Keep the receiver running.</p></div><hr></section>
-<div class="row between"><button id="closeBulk">Cancel</button><button class="primary" id="startZip">Download ZIP</button><a hidden id="saveBulk" style="color:#007d70;font-weight:bold">Save ZIP</a></div></dialog>
-<dialog id="manager">
-<div class="row between"><h2>File manager</h2><button class="close" id="closeFiles" aria-label="Close file manager">✕</button></div>
-<div id="directory"><p>One folder per waybill on this device. Download a ZIP to keep a separate copy.</p>
-<input id="folderSearch" type="search" placeholder="Search waybill or owner" aria-label="Search waybill folders">
-<div class="row between"><small id="folderCount"></small><label class="row" style="margin:0"><input type="checkbox" id="withFiles">With files only</label></div>
-<div class="row between" style="margin:14px 0;flex-wrap:wrap"><button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip?v=9" download>Windows receiver ↓</a></div>
-<small id="emptyPC" hidden style="margin-bottom:12px">PC upload needs a parcel in this register. If your records are in the installed app, open it from your home screen and check for updates there.</small>
-<div id="folders"></div></div>
-<div id="folderInfo" hidden>
-<div class="row between"><button id="backFiles">‹ All folders</button><button id="zipFiles" class="primary">Download ZIP</button></div>
-<h2 id="folderName" style="margin-top:15px"></h2><p id="folderAddress" class="folderAddress"></p><p id="fileCount"></p><div id="zipStatus" role="status"></div><div id="tiles"></div>
-</div></dialog>
-<dialog id="fullPhoto"><div class="row between"><a id="photoLink">Download photo</a><button id="closePhoto">Close</button></div><img alt="Full parcel photo" id="bigPhoto"></dialog>
-<dialog id="deviceInfo">
-<div class="row between"><h2>ParcelGuard on this device</h2><button onclick="$('deviceInfo').close()" aria-label="Close">×</button></div>
-<div id="instructions">
-<p><b>Android</b> · In Chrome, use Install app below if available, or open ⋮ → Add to Home screen → Install.</p>
-<p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
-<p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
-<button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v21</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
-<hr><h2>Device storage</h2>
-<p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
-<p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
-<p>Export ZIP saves a folder per waybill with parcel details, tracking history and media. Keep the ZIP private.</p>
-</dialog>
-<dialog id="scanProgress"><h2>Reading waybill</h2><p id="scanMessage" role="status">Preparing image…</p><button style="margin-top:15px" id="cancelScan">Cancel</button></dialog>
-<dialog id="deleteDialog" aria-labelledby="deleteTitle">
-<h2 id="deleteTitle">Delete this parcel?</h2>
-<p id="deleteSummary"></p>
-<p>This permanently removes the parcel, its tracking history and all attached files from this device for the selected date. Existing ZIPs and PC backups stay unchanged.</p>
-<p id="deleteError" role="alert"></p>
-<div class="row between" style="margin-top:18px"><button id="cancelDelete" autofocus>Cancel</button><button id="confirmDelete">Delete parcel</button></div>
-</dialog>
-<dialog id="modal"><div class="row between"><h2 id="title"></h2><button hidden id="deleteParcel">Delete parcel</button><button class="close" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="detail"></div>
-<form id="form">
-<section id="scanTools" style="margin:12px 0;padding:12px;background:#eef7f6;border-radius:12px">
-<div class="row between"><button type="button" class="primary" id="scanNow"><i data-i="scan"></i>Scan waybill</button><button type="button" id="scanExisting">Choose photo</button></div>
-<small>Frame the full label upright with the barcode, receiver and address in focus. Processed on this device.</small>
-<input hidden id="scanCapture" type="file" accept="image/*" capture="environment">
-<input hidden id="scanUpload" type="file" accept="image/*">
-<div id="scanNotice" role="status"></div></section>
-<div id="newFields"><label>Waybill number<input name="way" required maxlength="70" pattern=".*\S.*"></label><label>Receiver name (owner)<input name="owner" maxlength="200"></label><label>Address<textarea name="address" maxlength="500"></textarea></label><details><summary>Optional parcel details</summary><label>Parcel description<textarea name="desc" maxlength="500"></textarea></label><label>Declared value (₱)<input name="amount" type="number" step=".01" min=".01" max="99999999999"></label></details></div>
-<div id="trackingFields"><label>Status<select name="status"></select></label><label>Current location / hub<input name="place" maxlength="100" placeholder="Hub, city or delivery point"></label></div><label>Notes (optional)<textarea name="note" maxlength="500"></textarea></label>
-<hr><h2>Photo &amp; video evidence</h2>
-<label>Municipality or city<input name="town" maxlength="50" placeholder="Siquijor"></label>
-<label>Region<input name="region" maxlength="50" placeholder="Central Visayas"></label>
-<label>Starting index number<input name="seq" type="number" min="1" max="999999999" value="1" required></label>
-<button type="button" class="primary" id="launch">Open camera</button>
-<small>Tap Photo repeatedly or start and stop each silent video. Tap Done to review, then save the parcel to keep all captures.</small>
-<div id="captures"></div>
-<label>Attach an existing photo<input type="file" accept="image/*" id="photo"></label><small>Imported photo only. The stamp shows the save time and any available hub.</small><img id="preview" hidden>
-<p id="error" role="alert"></p><button class="primary" style="width:100%;margin-top:18px" id="save"></button></form><div id="history"></div></dialog>
-<dialog id="camera"><video playsinline muted hidden id="live"></video><canvas id="frame"></canvas><small id="sensors"></small><div role="status" id="captureCount"></div><div id="cameraError" role="alert"></div><div class="controls"><button id="cancelCam">Done</button><button id="snap">Photo</button><button id="record">Record video</button></div></dialog>
-<dialog id="importer">
-<div class="row between"><h2 id="importTitle">Import waybills</h2><button id="dismiss" aria-label="Close import">×</button></div>
-<p>Use Waybill Number, Name of the Owner and Address. Format waybills as Text to keep leading zeros. Only the waybill is required. All imports start as Pending.</p>
-<a href="Waybill-template.xlsx" download>Download Excel template</a>
-<label>Choose a spreadsheet<input type="file" id="workbook" accept=".xlsx,.xls,.csv"></label>
-<label id="sheetLabel" hidden>Worksheet<select id="sheet"></select></label>
-<div role="status" id="summary"></div>
-<div class="scroll"><table id="previewTable" hidden><thead><tr><th><input id="allRows" type="checkbox" aria-label="Select all valid rows"></th><th>Row</th><th>Waybill Number</th><th>Name of the Owner</th><th>Address</th><th>Check</th></tr></thead><tbody id="batch"></tbody></table></div>
-<button class="primary" disabled id="commit">Import selected</button>
-</dialog>
-<script src="vendor/xlsx.full.min.js"></script>
-<script>
-const $=id=>document.getElementById(id), paths={home:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',scan:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M7 8v8m3-8v8m4-8v8m3-8v8',upload:'M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5',folder:'M3 5h6l3 3h9v12H3z M3 11h18',box:'M12 2 22 7v12l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v12 M7 4.5l10 5V14',download:'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',plus:'M5 12h14M12 5v14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',x:'M5 5l14 14M19 5 5 19',cash:'M2 5h20v14H2z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M5 12h.1 M19 12h.1',truck:'M3 17V5h12v12H8m7-9h4l3 5v4h-2M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',alert:'M12 3 2 21h20z M12 10v4m0 3v.2',arrow:'M9 6l6 6-6 6'}
-const phoneLayout=matchMedia('(max-width:850px),(pointer:coarse) and (max-width:1024px)')
-function searchHint(){$('query').placeholder=phoneLayout.matches?'Search parcels':'Search waybill, owner, address…'}
-phoneLayout.addEventListener('change',searchHint)
-searchHint()
-const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
-document.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i))
-const statuses=['Received','In transit','Delivered','On hold','Dispatched','Pending'], colors=['orange','blue','green','red','blue','orange'], form=$('form'),f=form.elements
-for(const s of ['All statuses',...statuses])$('filter').add(new Option(s,s))
-statuses.forEach(s=>f.status.add(new Option(s,s)))
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const fileStamp=(time=Date.now())=>new Date(time+8*3600000).toISOString().slice(0,19).replace('T','_').replaceAll(':','-')+'_PHT'
-const money=n=>n==null?'—':'₱'+(n/100).toLocaleString('en-PH',{minimumFractionDigits:n%100?2:0})
-const stamp=t=>new Date(t).toLocaleString('en-US',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'})
-const tag=s=>'<span class="tag '+colors[statuses.indexOf(s)]+'">'+s+'</span>'
-let db,data=[],shown=[],page=0,demo=false,current,previewURL
-const dayPHT=(time=Date.now())=>fileStamp(time).slice(0,10)
-let activeDay=dayPHT(),lastDay=activeDay,rollTimer,loadId=0
-const key=()=>demo?'demo':'live:'+activeDay
-const historical=()=>!demo&&activeDay!==lastDay
-function samples(){return ['Mirrorless camera kit','14-inch laptop','Gold bracelet','Smartphone 256 GB','Designer handbag','Professional drone','Swiss wristwatch','Tablet with keyboard'].map((desc,i)=>({way:'HV-2608'+(3412-i),owner:['Ana Cruz','Jose Reyes','Lia Santos','Leo Ramos','Mia Lim','Nico Tan','Ria Garcia','Ben Diaz'][i],address:(12+i)+' Sampaguita St, '+['Pasig','Makati','Cebu','Davao','Manila','Taguig','Clark','Quezon City'][i],desc,amount:[78900,112500,48000,64990,84500,92800,123000,55600][i]*100,events:[{time:Date.now()-(i*i+1)*810000,status:statuses[[1,0,3,2,1,2,1,0][i]],place:['Pasig Hub','Makati Hub','Cebu Hub','Davao City','Manila Hub','Taguig City','Clark Hub','Quezon City'][i],note:'Sample entry'}]}))}
-const openDB=indexedDB.open('ParcelGuard',1)
-openDB.onupgradeneeded=()=>openDB.result.createObjectStore('register')
-openDB.onerror=()=>alert('Browser storage unavailable. Enable IndexedDB to use the register.')
-openDB.onsuccess=()=>{db=openDB.result;load()}
-function scheduleDay(){
- clearTimeout(rollTimer)
- rollTimer=setTimeout(rollDay,86400000-(Date.now()+28800000)%86400000+100)
-}
-function rollDay(){
- if(!db||lastDay===dayPHT()){scheduleDay();return}
- // Finish an open capture, import or export in its original register.
- if(document.querySelector('dialog[open]'))return
- lastDay=dayPHT()
- selectDay(lastDay)
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollDay()})
-window.addEventListener('pageshow',rollDay)
-document.addEventListener('close',rollDay,true)
-function selectDay(day){
- activeDay=day
- data=[];shown=[];$('rows').replaceChildren();$('blank').hidden=true
- for(const name of ['add','sendPC','importExcel','download','manageFiles'])$(name).disabled=true
- $('result').textContent=''
- reset();load()
-}
-$('daySelect').onchange=()=>selectDay($('daySelect').value)
-$('returnToday').onclick=()=>selectDay(lastDay)
-function load(){
- const id=++loadId,k=key()
- const tx=db.transaction('register','readwrite'),store=tx.objectStore('register')
- let records=[],days=[]
- function readDay(){
-  store.get(k).onsuccess=e=>{records=e.target.result??(demo?samples():[])}
-  store.getAllKeys().onsuccess=e=>{
-   days=e.target.result.filter(x=>/^live:\d{4}-\d{2}-\d{2}$/.test(x)).map(x=>x.slice(5)).sort().reverse()
-  }
- }
- // Move the legacy register atomically, keeping all events with their original waybill.
- store.get('live').onsuccess=e=>{
-  const old=e.target.result
-  if(!old){readDay();return}
-  const groups=new Map()
-  for(const parcel of old){
-   const time=parcel.events.at(-1)?.time
-   const day=Number.isFinite(time)?dayPHT(time):lastDay
-   if(!groups.has(day))groups.set(day,[])
-   groups.get(day).push(parcel)
-  }
-  for(const [day,group] of groups){
-   const dest='live:'+day
-   store.get(dest).onsuccess=event=>{
-    const existing=event.target.result||[]
-    store.put([...existing,...group],dest)
-   }
-  }
-  store.delete('live').onsuccess=readDay
- }
- tx.oncomplete=()=>{
-  if(id!==loadId)return
-  data=records
-  for(const name of ['add','importExcel','manageFiles'])$(name).disabled=false
-  $('daySelect').replaceChildren(new Option('Today · '+lastDay,lastDay),...days.filter(d=>d!==lastDay).map(d=>new Option('History · '+d,d)))
-  $('daySelect').value=activeDay
-  render();scheduleDay()
- }
- tx.onabort=()=>{$('result').textContent='Could not load daily registers. Check storage and reopen the app. Previous records are preserved.'}
-}
-function reset(){page=0;$('query').value='';$('filter').selectedIndex=0}
-$('mode').onclick=()=>{demo=!demo;selectDay(lastDay)}
-const mediaCount=p=>p.events.reduce((sum,e)=>sum+(e.media?.length||0)+Number(!!e.photo),0)
-function render(){
-document.dispatchEvent(new Event("register-rendered"))
-$('daySelect').disabled=demo
-$('returnToday').hidden=!historical()
-$('quickScan').disabled=$('add').disabled=$('importExcel').disabled=historical()
-$('dailyInfo').textContent=historical()?'History · Viewing, deletion and export apply only to this date.':'Every day starts empty at midnight PHT. Select a previous date to view or export its parcels and media. History uses device storage.'
-$('emptyPC').hidden=!!data.length
-$('mode').textContent=demo?'My register':'View demo';$('demo').hidden=!demo
-const withFiles=data.filter(p=>mediaCount(p)>0).length
-$('cards').innerHTML=[['Total parcels',data.length,'box','blue'],['Waybills with files',withFiles,'folder','green']].map(([name,n,i,c])=>'<div class="card"><div class="row between">'+name+'<span class="icon '+c+'">'+icon(i)+'</span></div><strong>'+n+'</strong></div>').join('')
-const q=$('query').value.trim().toLowerCase()
-shown=data.filter(p=>(!$('filter').selectedIndex||p.events[0].status===$('filter').value)&&[p.way,p.owner,p.address,p.desc,p.events[0].place].some(v=>(v||"").toLowerCase().includes(q)))
-page=Math.min(page,Math.max(0,Math.ceil(shown.length/8)-1))
-const start=page*8
-$('rows').innerHTML=shown.slice(start,start+8).map((p,i)=>{const n=mediaCount(p),e=p.events[0], [m,d,...t]=stamp(e.time).split(', ');return '<tr data-index="'+(start+i)+'"><td><button class="way">'+esc(p.way)+'</button>'+'</td><td class="desc">'+esc(p.owner||'—')+'</td><td class="desc">'+esc(p.address||'—')+'</td><td class="desc '+(e.place?'':'noHub')+'">'+esc(e.place||'—')+'</td><td>'+tag(e.status)+'</td><td>'+m+', '+d+'<small>'+t.join(' ')+'</small></td><td><span class="fileBadge">'+n+(n===1?' file':' files')+'</span>'+icon('arrow')+'</td></tr>'}).join('')
-$('blank').hidden=!!shown.length
-$('blank').innerHTML=data.length?'<h2>No matching parcels</h2><button onclick="reset();render()">Clear filters</button>':'<h2>Your register is empty</h2><p>Add the first waybill to start tracking a parcel.</p><button class="primary" onclick="edit()">Add parcel</button>'
-$('count').textContent=shown.length?(start+1)+'–'+Math.min(start+8,shown.length)+' of '+shown.length+' parcels':'0 parcels'
-$('prev').disabled=!page;$('next').disabled=start+8>=shown.length;$('page').textContent=page+1;$('sendPC').disabled=$('download').disabled=!data.length
-}
-$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()}
-$('filter').onchange=$('query').oninput=()=>{page=0;render()}
-$('rows').onclick=e=>edit(shown[e.target.closest('tr').dataset.index])
-$('quickScan').onclick=()=>{if(!db||historical()||$('add').disabled)return;edit();sections.highlight('quickScan');$('scanNow').click()}
-$('add').onclick=()=>edit();$('close').onclick=()=>$('modal').close()
-function edit(p){
-if(historical()&&!p)return
-form.hidden=historical()
-$('deleteParcel').hidden=!p
-current=p;form.reset();$('scanTools').hidden=!!p;$('scanNotice').textContent='';$('error').textContent='';$('preview').hidden=true
-$('title').textContent=p?p.way:'Add parcel';$('save').textContent=p?'Save update':'Register parcel'
-$('trackingFields').hidden=!p
-f.owner.value=p?.owner||'';f.address.value=p?.address||'';f.status.value='Pending';form.querySelector('details').open=false
-f.way.disabled=!!p;f.desc.disabled=!!p?.desc;f.amount.disabled=p?.amount!=null
-if(p){f.way.value=p.way;f.desc.value=p.desc||'';f.amount.value=p.amount==null?'':p.amount/100}
-$('detail').innerHTML=historical()?'<b>'+esc(p.owner||'')+'</b><p>'+esc(p.address||'')+'</p><p>'+esc(p.desc||'')+' · '+money(p.amount)+'</p>':p?'<h2>Update parcel</h2>':''
-$('history').innerHTML=p?'<hr><h2>Tracking history</h2><br>'+p.events.map(e=>'<div class="event">'+tag(e.status)+' <b>'+esc(e.place||'—')+'</b><small>'+stamp(e.time)+' PHT</small><p>'+esc(e.note)+'</p>'+gallery(e.media||[])+(e.photo?'<img alt="Stamped parcel evidence" src="'+e.photo+'">':'')+'</div>').join(''):''
-if(p){const last=p.events.find(e=>e.media?.length)?.media.at(-1);if(last){f.town.value=last.address[0]||"";f.region.value=last.address[1]||"";f.seq.value=Number(last.index)+1}f.status.value=p.events[0].status;f.place.value=p.events[0].place}
-sections.show($('modal'),'home');sections.restore(p);$('modal').scrollTop=0
-}
-const deletion=$('deleteDialog')
-let deleting=false
-$('deleteParcel').onclick=()=>{
- if(!current||deleting||$('save').disabled)return
- let photos=0,videos=0
- for(const event of current.events){
-  if(event.photo)photos++
-  for(const item of event.media||[]){
-   if(item.blob.type.startsWith('video/'))videos++
-   else photos++
-  }
- }
- const count=(n,label)=>n+' '+label+(n===1?'':'s')
- $('deleteSummary').textContent=[demo?'Demo':activeDay,current.way,current.owner,count(photos,'photo'),count(videos,'video'),clips.length?'Unsaved captures will also be discarded.':''].filter(Boolean).join(' · ')
- $('deleteError').textContent=''
- deletion.showModal()
-}
-$('cancelDelete').onclick=()=>deletion.close()
-deletion.oncancel=e=>{if(deleting)e.preventDefault()}
-$('confirmDelete').onclick=()=>{
- if(deleting||!current||!deletion.open)return
- const target=current,k=key()
- const busy=value=>{deleting=$('confirmDelete').disabled=$('cancelDelete').disabled=value}
- const failed=()=>{busy(false);$('deleteError').textContent='Could not delete the parcel. Please try again.'}
- busy(true)
- try{
-  const tx=db.transaction('register','readwrite'),store=tx.objectStore('register'),request=store.get(k)
-  let removed=false
-  request.onsuccess=()=>{
-   const records=request.result??(k==='demo'?data:[])
-   const index=records.findIndex(p=>p.way===target.way&&p.events.length===target.events.length&&p.events[0].time===target.events[0].time)
-   if(index<0)return
-   records.splice(index,1)
-   store.put(records,k)
-   removed=true
-  }
-  tx.onabort=failed
-  tx.oncomplete=()=>{
-   busy(false)
-   deletion.close()
-   $('modal').close()
-   current=null
-   $('history').replaceChildren()
-   $('result').textContent=removed?'Deleted parcel '+target.way+'.':'The parcel changed or was already removed. Review the refreshed register.'
-   load()
-  }
- }catch{failed()}
-}
-const camera=$('camera'),live=$('live'),canvas=$('frame'),ctx=canvas.getContext('2d')
-let clips=[],urls=[],stream,watch,fix,bearing,animation,session=0,recorder,started,base
-function gallery(items){
- return items.map((item,i)=>{
- const url=URL.createObjectURL(item.blob);urls.push(url)
- const video=item.blob.type.startsWith('video'),ext=video?(item.blob.type.includes('mp4')?'mp4':'webm'):'jpg'
- return '<figure>'+(video?'<video controls playsinline src="'+url+'"></video>':'<img alt="Parcel evidence" src="'+url+'">')+'<small>'+esc(item.lines.join(' · '))+'</small><div class="row between"><a href="'+url+'" download="parcel-'+fileStamp(item.time)+'-'+(i+1)+'.'+ext+'">Download '+ext.toUpperCase()+'</a>'+(items===clips?'<button type="button" data-remove="'+i+'">Remove</button>':'')+'</div></figure>'
- }).join('')
-}
-let reviewUrls=[]
-function review(){
- reviewUrls.forEach(url=>URL.revokeObjectURL(url))
- const start=urls.length
- $('captures').innerHTML=gallery(clips)
- reviewUrls=urls.splice(start)
-}
-$('captures').onclick=e=>{if(e.target.dataset.remove!==undefined){clips.splice(+e.target.dataset.remove,1);review()}}
-function clearCaptures(){
- $('modal').querySelectorAll('video').forEach(v=>v.pause())
- urls.forEach(url=>URL.revokeObjectURL(url));urls=[];clips=[];review()
-}
-$('modal').addEventListener('close',clearCaptures)
-function orientation(e){
- if(Number.isFinite(e.webkitCompassHeading))bearing=e.webkitCompassHeading
- else if(e.absolute&&Number.isFinite(e.alpha))bearing=360-e.alpha
-}
-let finishing=false,pendingPhotos=0
-function captureCount(){
- const photos=clips.filter(c=>c.blob?.type.startsWith('image/')).length
- const videos=clips.length-photos-pendingPhotos
- $('captureCount').textContent=photos+' photos · '+videos+' videos · '+(finishing?'Finishing…':pendingPhotos?'Processing '+pendingPhotos:'Next #'+base.index)
-}
-function nextIndex(){
- base.index=String(Number(base.index)+1)
- f.seq.value=base.index
-}
-function stopCamera(){
- if(recorder||pendingPhotos){
-  finishing=true
-  $('snap').disabled=$('cancelCam').disabled=true
-  if(recorder?.state==='recording')$('record').click()
-  captureCount()
-  return
- }
- if(!camera.open)return
- session++;cancelAnimationFrame(animation)
- stream?.getTracks().forEach(t=>t.stop());stream=null;live.srcObject=null
- if(watch!=null)navigator.geolocation.clearWatch(watch)
- watch=null;fix=null;bearing=null
- for(const name of ['deviceorientationabsolute','deviceorientation'])window.removeEventListener(name,orientation)
- camera.close()
- review()
- if($('cameraError').textContent)$('error').textContent=$('cameraError').textContent
-}
-function draw(){
- const time=Date.now(),w=canvas.width,h=canvas.height
- ctx.drawImage(live,0,0,w,h)
- const lines=[stamp(time)+' PHT']
- const gps=fix&&Math.abs(time-fix.timestamp)<30000?fix.coords:null
- if(gps)lines.push(Math.abs(gps.latitude).toFixed(6)+(gps.latitude<0?'S':'N')+' '+Math.abs(gps.longitude).toFixed(6)+(gps.longitude<0?'W':'E'))
- if(bearing!=null){
- const deg=Math.round(bearing+(screen.orientation?.angle??0)+360)%360
- lines.push(deg+'° '+['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8])
- }
- lines.push(...base.address.filter(Boolean))
- if(Number.isFinite(gps?.altitude))lines.push('Altitude: '+gps.altitude.toFixed(1)+' m')
- if(base.place)lines.push(base.place)
- lines.push('Index number: '+base.index,base.way+' · '+base.status)
- const size=Math.min(w/28,h/26),gap=size*1.24
- ctx.save();ctx.textAlign='right';ctx.fillStyle='white';ctx.shadowColor='black';ctx.shadowBlur=5;ctx.shadowOffsetY=1
- ctx.font='500 '+size+'px Arial'
- lines.forEach((s,i)=>ctx.fillText(s,w-size*.55,h-size*.6-gap*(lines.length-i-1),w*.95))
- ctx.restore()
- $('sensors').textContent=(gps?'GPS ±'+Math.round(gps.accuracy)+' m':'GPS unavailable or pending')+' · '+(bearing==null?'Compass unavailable':'Compass active')
- return {time,lines}
-}
-function loop(){
- if(!stream)return
- if(live.readyState>=2)draw()
- if(recorder&&recorder.state==='recording')$('record').textContent='Stop · '+Math.floor((Date.now()-started)/1000)+'s'
- animation=requestAnimationFrame(loop)
-}
-$('launch').onclick=async()=>{
- const way=current?.way||f.way.value.trim().toUpperCase(),place=current?f.place.value.trim():''
- if(!f.seq.reportValidity())return
- if(!way){f.way.focus();$('error').textContent='Enter the waybill before capture.';return}
- $('error').textContent=''
- base={way,place,status:f.status.value,address:[f.town.value.trim(),f.region.value.trim()],index:f.seq.value}
- const id=++session
- finishing=false;$('cancelCam').disabled=false;$('cameraError').textContent=''
- captureCount()
- camera.showModal();$('sensors').textContent='Opening camera…';canvas.hidden=true
- $('snap').disabled=$('record').disabled=true
- try{
- const perm=window.DeviceOrientationEvent?.requestPermission?.().catch(()=>null)
- const source=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})
- if(id!==session){source.getTracks().forEach(t=>t.stop());return}
- stream=source;live.srcObject=source;await live.play()
- if(id!==session)return
- canvas.width=live.videoWidth;canvas.height=live.videoHeight;canvas.hidden=false
- for(const name of ['deviceorientationabsolute','deviceorientation'])window.addEventListener(name,orientation)
- watch=navigator.geolocation?.watchPosition(p=>{if(id===session)fix=p},()=>{if(id===session)fix=null},{enableHighAccuracy:true,maximumAge:0})
- $('snap').disabled=false;$('record').disabled=!(window.MediaRecorder&&canvas.captureStream)
- loop()
- }catch(err){if(id===session){stopCamera();$('error').textContent='Camera unavailable. Allow camera access and use HTTPS or localhost.'}}
-}
-function completeCapture(){
- captureCount()
- if(finishing||document.hidden){stopCamera();return}
- $('snap').disabled=false
- $('record').disabled=pendingPhotos>0||!(window.MediaRecorder&&canvas.captureStream)
-}
-$('snap').onclick=()=>{
- // Reserve the stamp and position before JPEG encoding so rapid taps retain their order.
- const item={...base,...draw()}
- clips.push(item);pendingPhotos++;nextIndex();captureCount()
- $('record').disabled=true
- canvas.animate?.([{opacity:.45},{opacity:1}],{duration:120})
- const ready=blob=>{
-  pendingPhotos--
-  if(blob?.size)item.blob=blob
-  else{
-   clips.splice(clips.indexOf(item),1)
-   $('cameraError').textContent='Photo #'+item.index+' failed. Please retake it.'
-  }
-  completeCapture()
- }
- try{canvas.toBlob(ready,'image/jpeg',.92)}catch{ready(null)}
-}
-$('record').onclick=()=>{
- if(recorder){
-  $('record').disabled=true
-  if(recorder.state==='recording')recorder.stop()
-  return
- }
- let output
- try{
-  const item={...base,...draw()},chunks=[]
-  output=canvas.captureStream(24)
-  const video=new MediaRecorder(output,{videoBitsPerSecond:2500000})
-  recorder=video
-  let failed=false
-  video.onerror=()=>{failed=true}
-  video.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
-  video.onstop=()=>{
-   output.getTracks().forEach(t=>t.stop())
-   const blob=new Blob(chunks,{type:chunks[0]?.type||video.mimeType})
-   if(!failed&&blob.size){clips.push({...item,blob});nextIndex()}
-   else $('cameraError').textContent='Video #'+item.index+' failed. Please retake it.'
-   recorder=null;$('record').textContent='Record video'
-   completeCapture()
-  }
-  video.start(1000);started=item.time;$('snap').disabled=true
-  $('record').textContent='Stop · 0s'
- }catch{
-  output?.getTracks().forEach(t=>t.stop());recorder=null
-  $('cameraError').textContent='Recording unavailable on this browser.'
-  $('record').disabled=true
- }
-}
-$('cancelCam').onclick=stopCamera
-camera.oncancel=e=>{e.preventDefault();stopCamera()}
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&camera.open)stopCamera()
-})
+<html lang="en" data-build="22">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <meta name="theme-color" content="#112540" />
+    <title>ParcelGuard | High-value parcels</title>
+    <link rel="stylesheet" href="./css/app.css" />
+    <link rel="stylesheet" href="./css/phone.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap row between">
+        <div class="brand">
+          <i data-i="box"></i>
+          ParcelGuard
+        </div>
+        <div class="row">
+          <span id="offlineState" style="font-size: 11px">Preparing offline…</span>
+          <button class="mode" id="device">Install app</button>
+          <button class="mode" id="mode"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="notice green" hidden id="upgradeBanner">
+        <div class="row between">
+          <span>Update ready. Save your work before reloading.</span>
+          <button onclick="location.reload()">Reload app</button>
+        </div>
+      </div>
+      <div class="notice orange" id="demo" hidden>
+        Demo mode · Sample records and changes are kept separate from your register.
+      </div>
+      <div class="row between">
+        <div class="heading">
+          <div class="row between heroTitle">
+            <h1>High-value parcels</h1>
+            <button class="primary" id="add" aria-label="Add parcel">
+              <i data-i="plus"></i>
+              Add parcel
+            </button>
+          </div>
+          <div class="row heroMeta">
+            <button
+              id="versionInfo"
+              style="
+                display: inline-flex;
+                vertical-align: middle;
+                padding: 3px 9px;
+                font-size: 13px;
+                color: #007d70;
+              "
+              aria-label="Version 22, check for updates"
+            >
+              v22
+            </button>
+            <p>Monitor waybills, owners and delivery updates.</p>
+          </div>
+        </div>
+        <nav class="row actions" aria-label="Parcel actions">
+          <button id="home" class="phoneOnly" aria-label="Home" aria-current="page">
+            <i data-i="home"></i>
+            Home
+          </button>
+          <button id="manageFiles" aria-label="File manager">
+            <span class="phoneOnly"><i data-i="folder"></i></span>
+            <span class="desktopOnly">File manager</span>
+            <span class="phoneOnly">Files</span>
+          </button>
+          <button id="quickScan" aria-label="Scan waybill">
+            <i data-i="scan"></i>
+            Scan
+          </button>
+          <button id="importExcel" aria-label="Import Excel">
+            <span class="phoneOnly"><i data-i="upload"></i></span>
+            <span class="desktopOnly">Import Excel</span>
+            <span class="phoneOnly">Import</span>
+          </button>
+          <button id="download" aria-label="Export ZIP">
+            <i data-i="download"></i>
+            <span class="desktopOnly">Export ZIP</span>
+            <span class="phoneOnly">Export</span>
+          </button>
+        </nav>
+      </div>
+      <div hidden id="resumeRow" class="row between notice green" style="margin-top: 12px">
+        <span id="draftLabel"></span>
+        <button id="resumeDraft">Resume</button>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="row between registerDate" style="margin-bottom: 12px">
+        <label class="row" style="margin: 0">
+          Register
+          <select style="width: auto; margin: 0" id="daySelect" aria-label="Register date"></select>
+        </label>
+        <button hidden id="returnToday">Back to today</button>
+      </div>
+      <small id="dailyInfo" style="margin-bottom: 14px">
+        Every day starts empty at midnight PHT. Select a previous date to view or export its parcels
+        and media. History uses device storage.
+      </small>
+      <p id="result" role="status"></p>
+      <section class="panel">
+        <div class="toolbar row between">
+          <h2>Parcel register</h2>
+          <div class="row">
+            <div class="search">
+              <i data-i="search"></i>
+              <input
+                type="search"
+                id="query"
+                aria-label="Search parcels"
+                placeholder="Search waybill, owner, address…"
+              />
+            </div>
+            <select id="filter" aria-label="Filter by status"></select>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Waybill Number</th>
+                <th>Name of the Owner</th>
+                <th>Address</th>
+                <th>Last location</th>
+                <th>Status</th>
+                <th>Last update ↓</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="blank" class="empty" hidden></div>
+        <div class="foot row between">
+          <span id="count"></span>
+          <div class="row">
+            <button aria-label="Previous page" id="prev">‹</button>
+            <span id="page"></span>
+            <button aria-label="Next page" id="next">›</button>
+          </div>
+        </div>
+      </section>
+      <small style="margin-top: 15px">
+        Stored on this device · No cloud backup · Times shown in Manila (PHT) · ZIP uses its own
+        folder filter for the selected day.
+      </small>
+    </main>
+    <dialog id="bulkZip">
+      <div class="row between">
+        <h2 id="exportTitle">Export ZIP</h2>
+        <button class="phoneOnly close" onclick="$('closeBulk').click()" aria-label="Close export">
+          ×
+        </button>
+      </div>
+      <section id="exportOptions">
+        <label class="row" style="cursor: pointer">
+          <input
+            id="mediaOnly"
+            type="checkbox"
+            checked
+            style="width: 20px; height: 20px; margin: 0"
+          />
+          With files only
+        </label>
+        <p style="margin-bottom: 12px">
+          Include waybills with at least one photo or video. Uncheck to include folders with only
+          parcel details.
+        </p>
+      </section>
+      <p id="bulkStatus" role="status"></p>
+      <progress id="bulkProgress" style="width: 100%"></progress>
+      <p style="margin: 12px 0">
+        This ZIP contains receiver details and evidence. Store it privately.
+      </p>
+      <section hidden id="pairPanel">
+        <hr />
+        <h2>Send to Windows</h2>
+        <p>
+          Run ParcelGuard.exe on the same private Wi-Fi. Scan the QR shown on the PC or enter its
+          details below.
+        </p>
+        <button id="pairScan">Scan PC QR</button>
+        <input type="file" accept="image/*" capture="environment" hidden id="pairImage" />
+        <label>
+          PC address
+          <input id="pcIP" inputmode="decimal" placeholder="192.168.1.20" autocomplete="off" />
+        </label>
+        <label>
+          Pairing code
+          <input
+            id="pcCode"
+            type="password"
+            autocomplete="off"
+            placeholder="From the receiver window"
+          />
+        </label>
+        <p>Only the selected day’s parcels and media are included.</p>
+        <button id="sendNow" class="primary">Upload selected folders</button>
+        <p id="pcMessage" role="status"></p>
+        <div hidden id="manualPC">
+          <a id="savePG" download="ParcelGuard.pg">Save encrypted transfer file</a>
+          <p>
+            Open
+            <b id="pcURL"></b>
+            in the phone browser, choose the saved .pg file and upload. Check the PC window for
+            confirmation. Keep the receiver running.
+          </p>
+        </div>
+        <hr />
+      </section>
+      <div class="row between">
+        <button id="closeBulk">Cancel</button>
+        <button class="primary" id="startZip">Download ZIP</button>
+        <a hidden id="saveBulk" style="color: #007d70; font-weight: bold">Save ZIP</a>
+      </div>
+    </dialog>
+    <dialog id="manager">
+      <div class="row between">
+        <h2>File manager</h2>
+        <button class="close" id="closeFiles" aria-label="Close file manager">✕</button>
+      </div>
+      <div id="directory">
+        <p>One folder per waybill on this device. Download a ZIP to keep a separate copy.</p>
+        <input
+          id="folderSearch"
+          type="search"
+          placeholder="Search waybill or owner"
+          aria-label="Search waybill folders"
+        />
+        <div class="row between">
+          <small id="folderCount"></small>
+          <label class="row" style="margin: 0">
+            <input type="checkbox" id="withFiles" />
+            With files only
+          </label>
+        </div>
+        <div class="row between" style="margin: 14px 0; flex-wrap: wrap">
+          <button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button>
+          <a style="color: #007d70" href="ParcelGuard-Windows.zip?v=9" download>
+            Windows receiver ↓
+          </a>
+        </div>
+        <small id="emptyPC" hidden style="margin-bottom: 12px">
+          PC upload needs a parcel in this register. If your records are in the installed app, open
+          it from your home screen and check for updates there.
+        </small>
+        <div id="folders"></div>
+      </div>
+      <div id="folderInfo" hidden>
+        <div class="row between">
+          <button id="backFiles">‹ All folders</button>
+          <button id="zipFiles" class="primary">Download ZIP</button>
+        </div>
+        <h2 id="folderName" style="margin-top: 15px"></h2>
+        <p id="folderAddress" class="folderAddress"></p>
+        <p id="fileCount"></p>
+        <div id="zipStatus" role="status"></div>
+        <div id="tiles"></div>
+      </div>
+    </dialog>
+    <dialog id="fullPhoto">
+      <div class="row between">
+        <a id="photoLink">Download photo</a>
+        <button id="closePhoto">Close</button>
+      </div>
+      <img alt="Full parcel photo" id="bigPhoto" />
+    </dialog>
+    <dialog id="deviceInfo">
+      <div class="row between">
+        <h2>ParcelGuard on this device</h2>
+        <button onclick="$('deviceInfo').close()" aria-label="Close">×</button>
+      </div>
+      <div id="instructions">
+        <p>
+          <b>Android</b>
+          · In Chrome, use Install app below if available, or open ⋮ → Add to Home screen → Install.
+        </p>
+        <p>
+          <b>iPhone</b>
+          · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap
+          Add.
+        </p>
+        <p>
+          Launch from the home screen while online and wait for Ready offline before leaving
+          coverage.
+        </p>
+        <button id="installApp" class="primary" hidden>Install app</button>
+      </div>
+      <hr />
+      <div class="row between">
+        <b>ParcelGuard · v22</b>
+        <button id="checkUpdate">Check for updates</button>
+      </div>
+      <small id="updateStatus" role="status"></small>
+      <hr />
+      <h2>Device storage</h2>
+      <p id="usage"></p>
+      <button id="protect" hidden>Request persistent storage</button>
+      <p>
+        Parcels, photos and videos stay in this app’s local storage. Other devices and browser
+        profiles have separate registers. Clearing site data or removing the app can erase records.
+      </p>
+      <p>
+        Export ZIP saves a folder per waybill with parcel details, tracking history and media. Keep
+        the ZIP private.
+      </p>
+    </dialog>
+    <dialog id="scanProgress">
+      <h2>Reading waybill</h2>
+      <p id="scanMessage" role="status">Preparing image…</p>
+      <button style="margin-top: 15px" id="cancelScan">Cancel</button>
+    </dialog>
+    <dialog id="deleteDialog" aria-labelledby="deleteTitle">
+      <h2 id="deleteTitle">Delete this parcel?</h2>
+      <p id="deleteSummary"></p>
+      <p>
+        This permanently removes the parcel, its tracking history and all attached files from this
+        device for the selected date. Existing ZIPs and PC backups stay unchanged.
+      </p>
+      <p id="deleteError" role="alert"></p>
+      <div class="row between" style="margin-top: 18px">
+        <button id="cancelDelete" autofocus>Cancel</button>
+        <button id="confirmDelete">Delete parcel</button>
+      </div>
+    </dialog>
+    <dialog id="modal">
+      <div class="row between">
+        <h2 id="title"></h2>
+        <button hidden id="deleteParcel">Delete parcel</button>
+        <button class="close" aria-label="Close" id="close"><i data-i="x"></i></button>
+      </div>
+      <div id="detail"></div>
+      <form id="form">
+        <section
+          id="scanTools"
+          style="margin: 12px 0; padding: 12px; background: #eef7f6; border-radius: 12px"
+        >
+          <div class="row between">
+            <button type="button" class="primary" id="scanNow">
+              <i data-i="scan"></i>
+              Scan waybill
+            </button>
+            <button type="button" id="scanExisting">Choose photo</button>
+          </div>
+          <small>
+            Frame the full label upright with the barcode, receiver and address in focus. Processed
+            on this device.
+          </small>
+          <input hidden id="scanCapture" type="file" accept="image/*" capture="environment" />
+          <input hidden id="scanUpload" type="file" accept="image/*" />
+          <div id="scanNotice" role="status"></div>
+        </section>
+        <div id="newFields">
+          <label>
+            Waybill number
+            <input name="way" required maxlength="70" pattern=".*\S.*" />
+          </label>
+          <label>
+            Receiver name (owner)
+            <input name="owner" maxlength="200" />
+          </label>
+          <label>
+            Address
+            <textarea name="address" maxlength="500"></textarea>
+          </label>
+          <details>
+            <summary>Optional parcel details</summary>
+            <label>
+              Parcel description
+              <textarea name="desc" maxlength="500"></textarea>
+            </label>
+            <label>
+              Declared value (₱)
+              <input name="amount" type="number" step=".01" min=".01" max="99999999999" />
+            </label>
+          </details>
+        </div>
+        <div id="trackingFields">
+          <label>
+            Status
+            <select name="status"></select>
+          </label>
+          <label>
+            Current location / hub
+            <input name="place" maxlength="100" placeholder="Hub, city or delivery point" />
+          </label>
+        </div>
+        <label>
+          Notes (optional)
+          <textarea name="note" maxlength="500"></textarea>
+        </label>
+        <hr />
+        <h2>Photo &amp; video evidence</h2>
+        <label>
+          Municipality or city
+          <input name="town" maxlength="50" placeholder="Siquijor" />
+        </label>
+        <label>
+          Region
+          <input name="region" maxlength="50" placeholder="Central Visayas" />
+        </label>
+        <label>
+          Starting index number
+          <input name="seq" type="number" min="1" max="999999999" value="1" required />
+        </label>
+        <button type="button" class="primary" id="launch">Open camera</button>
+        <small>
+          Tap Photo repeatedly or start and stop each silent video. Tap Done to review, then save
+          the parcel to keep all captures.
+        </small>
+        <div id="captures"></div>
+        <label>
+          Attach an existing photo
+          <input type="file" accept="image/*" id="photo" />
+        </label>
+        <small>Imported photo only. The stamp shows the save time and any available hub.</small>
+        <img id="preview" hidden />
+        <p id="error" role="alert"></p>
+        <button class="primary" style="width: 100%; margin-top: 18px" id="save"></button>
+      </form>
+      <div id="history"></div>
+    </dialog>
+    <dialog id="camera">
+      <video playsinline muted hidden id="live"></video>
+      <canvas id="frame"></canvas>
+      <small id="sensors"></small>
+      <div role="status" id="captureCount"></div>
+      <div id="cameraError" role="alert"></div>
+      <div class="controls">
+        <button id="cancelCam">Done</button>
+        <button id="snap">Photo</button>
+        <button id="record">Record video</button>
+      </div>
+    </dialog>
+    <dialog id="importer">
+      <div class="row between">
+        <h2 id="importTitle">Import waybills</h2>
+        <button id="dismiss" aria-label="Close import">×</button>
+      </div>
+      <p>
+        Use Waybill Number, Name of the Owner and Address. Format waybills as Text to keep leading
+        zeros. Only the waybill is required. All imports start as Pending.
+      </p>
+      <a href="Waybill-template.xlsx" download>Download Excel template</a>
+      <label>
+        Choose a spreadsheet
+        <input type="file" id="workbook" accept=".xlsx,.xls,.csv" />
+      </label>
+      <label id="sheetLabel" hidden>
+        Worksheet
+        <select id="sheet"></select>
+      </label>
+      <div role="status" id="summary"></div>
+      <div class="scroll">
+        <table id="previewTable" hidden>
+          <thead>
+            <tr>
+              <th><input id="allRows" type="checkbox" aria-label="Select all valid rows" /></th>
+              <th>Row</th>
+              <th>Waybill Number</th>
+              <th>Name of the Owner</th>
+              <th>Address</th>
+              <th>Check</th>
+            </tr>
+          </thead>
+          <tbody id="batch"></tbody>
+        </table>
+      </div>
+      <button class="primary" disabled id="commit">Import selected</button>
+    </dialog>
 
-$('photo').onchange=()=>{URL.revokeObjectURL(previewURL);const file=$('photo').files[0];$('preview').hidden=!file;if(file)$('preview').src=previewURL=URL.createObjectURL(file)}
-async function photo(e,way){
-const img=$('preview');await img.decode()
-const c=document.createElement('canvas'),ctx=c.getContext('2d')
-c.width=1200;c.height=Math.round(1200*img.naturalHeight/img.naturalWidth)+144
-ctx.fillStyle='#112540';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height-144)
-ctx.fillStyle='white';ctx.font='bold 30px sans-serif'
-;[way+' · '+e.status,e.place,stamp(e.time)+' PHT'].forEach((s,i)=>ctx.fillText(s,24,c.height-102+i*42,1152))
-const url=c.toDataURL('image/jpeg',.84);if(url==='data:,')throw Error();return url
-}
-form.onsubmit=async ev=>{
-ev.preventDefault();if(historical())return;const way=current?.way||f.way.value.trim().toUpperCase(),desc=current?.desc||f.desc.value.trim(),place=current?f.place.value.trim():''
-if(!way||(!place&&f.status.value!=='Pending'))return $('error').textContent='Enter the waybill and a hub for active tracking.'
-$('save').disabled=true
-try{
-if(clips.some(c=>c.way!==way||c.status!==f.status.value||c.place!==place)){
-$('save').disabled=false;$('error').textContent='Waybill, stage or hub changed after capture. Restore the stamped details or remove the capture.';return}
-const e={media:clips.slice(),place,status:f.status.value,note:f.note.value.trim(),time:Date.now()}
-if($('photo').files.length)e.photo=await photo(e,way)
-const k=key(),tx=db.transaction('register','readwrite'),store=tx.objectStore('register'),r=store.get(k)
-let updated
-r.onsuccess=()=>{
-const list=r.result??data,old=list.find(p=>p.way===way)
-if(!current&&old){$('error').textContent='This waybill already exists. Open it to add an update.';return}
-updated=[{...old,way,owner:f.owner.value.trim(),address:f.address.value.trim(),desc,amount:old?.amount??(f.amount.value?Math.round(Number(f.amount.value)*100):null),events:[e,...(old?.events||[])]},...list.filter(p=>p.way!==way)]
-store.put(updated,k)}
-tx.oncomplete=()=>{$('save').disabled=false;if(updated){$('modal').close();reset();load()}}
-tx.onabort=()=>{$('save').disabled=false;$('error').textContent='Save failed. Check available browser storage.'}
-}catch{$('error').textContent='Unable to save. Check browser storage or try a smaller JPEG photo.';$('save').disabled=false}
-}
-</script><script src="navigation.js"></script><script src="import.js"></script><script src="mobile.js"></script><script src="transfer.js"></script><script src="files.js"></script><script src="vendor/scan/zxing.min.js"></script><script src="vendor/scan/tesseract.min.js"></script><script src="scan.js"></script></html>
+    <!-- Classic scripts share register state and run in dependency order. -->
+    <script src="vendor/xlsx.full.min.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/register.js"></script>
+    <script src="js/parcels.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/import.js"></script>
+    <script src="js/mobile.js"></script>
+    <script src="js/transfer.js"></script>
+    <script src="js/files.js"></script>
+    <script src="vendor/scan/zxing.min.js"></script>
+    <script src="vendor/scan/tesseract.min.js"></script>
+    <script src="js/scan.js"></script>
+    <script src="js/start.js"></script>
+  </body>
+</html>
