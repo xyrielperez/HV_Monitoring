@@ -12,7 +12,7 @@
    count++;total+=n
    return '<button data-folder="'+i+'">'+folderIcon+'<span>'+esc(p.way)+'<small>'+esc(p.owner||'No owner listed')+' · '+n+(n===1?' file':' files')+'</small></span></button>'
   }).join('')||'<p>No matching folders.</p>'
-  $('folderCount').textContent=(demo?'Demo · ':'')+count+' folders · '+total+' files'
+  $('folderCount').textContent=(demo?'Demo · ':'')+count+(count===1?' folder · ':' folders · ')+total+(total===1?' file':' files')
  }
  function release(){
   generation++

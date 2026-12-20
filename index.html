@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="11"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-build="12"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#112540">
 <title>ParcelGuard | High-value parcels</title>
 <style>
@@ -42,12 +42,16 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 #fullPhoto{width:min(980px,98%);padding:10px}
 #fullPhoto img{max-width:100%;max-height:78dvh;display:block;margin:auto}
 @media(max-width:550px){.actions button{flex:1 1 44%}}
+#deleteParcel{color:#b42337;border-color:#efc8cf;padding:7px 10px;font-size:13px}
+#deleteSummary{margin:14px 0;overflow-wrap:anywhere}
+#confirmDelete{background:#af2136;color:white;border-color:#af2136}
+#deleteError{color:#af2136}
 </style>
 <header><div class="wrap row between"><div class="brand"><i data-i="box"></i>ParcelGuard</div><div class="row"><span id="offlineState" style="font-size:11px">Preparing offline…</span><button class="mode" id="device">Install app</button><button class="mode" id="mode"></button></div></div></header>
 <main class="wrap">
 <div class="notice green" hidden id="upgradeBanner"><div class="row between"><span>Update ready. Save your work before reloading.</span><button onclick="location.reload()">Reload app</button></div></div>
 <div class="notice orange" id="demo" hidden>Demo mode · Sample records and changes are kept separate from your register.</div>
-<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 11, check for updates">v11</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export all ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
+<div class="row between"><div><h1>High-value parcels <button id="versionInfo" style="display:inline-flex;vertical-align:middle;padding:3px 9px;font-size:13px;color:#007d70" aria-label="Version 12, check for updates">v12</button></h1><p>Monitor waybills, owners and delivery updates.</p></div><div class="row actions"><button id="manageFiles">File manager</button><button id="importExcel">Import Excel</button><button id="download"><i data-i="download"></i>Export all ZIP</button><button class="primary" id="add"><i data-i="plus"></i>Add parcel</button></div></div>
 <div class="cards" id="cards"></div>
 <div class="row between" style="margin-bottom:16px"><button id="sendPC" class="primary" disabled>Export &amp; Upload to PC</button><a style="color:#007d70" href="ParcelGuard-Windows.zip?v=9" download>Windows receiver ↓</a></div>
 <div class="row between" style="margin-bottom:12px"><label class="row" style="margin:0">Register <select style="width:auto;margin:0" id="daySelect" aria-label="Register date"></select></label><button hidden id="returnToday">Back to today</button></div>
@@ -93,14 +97,21 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 <p><b>iPhone</b> · In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
 <p>Launch from the home screen while online and wait for Ready offline before leaving coverage.</p>
 <button id="installApp" class="primary" hidden>Install app</button></div>
-<hr><div class="row between"><b>ParcelGuard · v11</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
+<hr><div class="row between"><b>ParcelGuard · v12</b><button id="checkUpdate">Check for updates</button></div><small id="updateStatus" role="status"></small>
 <hr><h2>Device storage</h2>
 <p id="usage"></p><button id="protect" hidden>Request persistent storage</button>
 <p>Parcels, photos and videos stay in this app’s local storage. Other devices and browser profiles have separate registers. Clearing site data or removing the app can erase records.</p>
 <p>Export all ZIP saves a folder per waybill with parcel details, tracking history and media. Keep the ZIP private.</p>
 </dialog>
 <dialog id="scanProgress"><h2>Reading waybill</h2><p id="scanMessage" role="status">Preparing image…</p><button style="margin-top:15px" id="cancelScan">Cancel</button></dialog>
-<dialog id="modal"><div class="row between"><h2 id="title"></h2><button class="close" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="detail"></div>
+<dialog id="deleteDialog" aria-labelledby="deleteTitle">
+<h2 id="deleteTitle">Delete this parcel?</h2>
+<p id="deleteSummary"></p>
+<p>This permanently removes the parcel, its tracking history and all attached files from this device for the selected date. Existing ZIPs and PC backups stay unchanged.</p>
+<p id="deleteError" role="alert"></p>
+<div class="row between" style="margin-top:18px"><button id="cancelDelete" autofocus>Cancel</button><button id="confirmDelete">Delete parcel</button></div>
+</dialog>
+<dialog id="modal"><div class="row between"><h2 id="title"></h2><button hidden id="deleteParcel">Delete parcel</button><button class="close" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="detail"></div>
 <form id="form">
 <section id="scanTools" style="margin:12px 0;padding:12px;background:#eef7f6;border-radius:12px">
 <div class="row between"><button type="button" class="primary" id="scanNow">Scan waybill</button><button type="button" id="scanExisting">Choose photo</button></div>
@@ -132,7 +143,7 @@ figure{margin:12px 0}figure video,figure img{width:100%;border-radius:10px}figur
 </dialog>
 <script src="vendor/xlsx.full.min.js"></script>
 <script>
-const $=id=>document.getElementById(id), paths={box:'M12 2 22 7v11l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v11 M7 4.5l10 5V14',download:'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',plus:'M5 12h14M12 5v14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',x:'M5 5l14 14M19 5 5 19',cash:'M2 5h20v14H2z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M5 12h.1 M19 12h.1',truck:'M3 17V5h12v12H8m7-9h4l3 5v4h-2M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',alert:'M12 3 2 21h20z M12 10v4m0 3v.2',arrow:'M9 6l6 6-6 6'}
+const $=id=>document.getElementById(id), paths={box:'M12 2 22 7v12l-10 5-10-5V7z M2 7l10 5 10-5 M12 12v12 M7 4.5l10 5V14',download:'M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5',plus:'M5 12h14M12 5v14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',x:'M5 5l14 14M19 5 5 19',cash:'M2 5h20v14H2z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M5 12h.1 M19 12h.1',truck:'M3 17V5h12v12H8m7-9h4l3 5v4h-2M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',alert:'M12 3 2 21h20z M12 10v4m0 3v.2',arrow:'M9 6l6 6-6 6'}
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(i=>i.outerHTML=icon(i.dataset.i))
 const statuses=['Received','In transit','Delivered','On hold','Dispatched','Pending'], colors=['orange','blue','green','red','blue','orange'], form=$('form'),f=form.elements
@@ -222,13 +233,14 @@ function render(){
 $('daySelect').disabled=demo
 $('returnToday').hidden=!historical()
 $('add').hidden=$('importExcel').hidden=historical()
-$('dailyInfo').textContent=historical()?'Read-only history · File manager and ZIP export show this date only.':'Every day starts empty at midnight PHT. Select a previous date to view or export its parcels and media. History uses device storage.'
+$('dailyInfo').textContent=historical()?'History · Viewing, deletion and export apply only to this date.':'Every day starts empty at midnight PHT. Select a previous date to view or export its parcels and media. History uses device storage.'
 $('emptyPC').hidden=!!data.length
 $('mode').textContent=demo?'My register':'View demo';$('demo').hidden=!demo
 const num=s=>data.filter(p=>p.events[0].status===s).length
 $('cards').innerHTML=[['Total parcels',data.length,'box','blue'],['Delivered',num('Delivered'),'box','green'],['In transit',num('In transit'),'truck','orange'],['On hold',num('On hold'),'alert','red']].map(([name,n,i,c])=>'<div class="card"><div class="row between">'+name+'<span class="icon '+c+'">'+icon(i)+'</span></div><strong>'+n+'</strong></div>').join('')
 const q=$('query').value.trim().toLowerCase()
 shown=data.filter(p=>(!$('filter').selectedIndex||p.events[0].status===$('filter').value)&&[p.way,p.owner,p.address,p.desc,p.events[0].place].some(v=>(v||"").toLowerCase().includes(q)))
+page=Math.min(page,Math.max(0,Math.ceil(shown.length/8)-1))
 const start=page*8
 $('rows').innerHTML=shown.slice(start,start+8).map((p,i)=>{const e=p.events[0], [m,d,...t]=stamp(e.time).split(', ');return '<tr data-index="'+(start+i)+'"><td><button class="way">'+esc(p.way)+'</button>'+'</td><td class="desc">'+esc(p.owner||'—')+'</td><td class="desc">'+esc(p.address||'—')+'</td><td class="desc">'+esc(e.place||'—')+'</td><td>'+tag(e.status)+'</td><td>'+m+', '+d+'<small>'+t.join(' ')+'</small></td><td>'+icon('arrow')+'</td></tr>'}).join('')
 $('blank').hidden=!!shown.length
@@ -243,6 +255,7 @@ $('add').onclick=()=>edit();$('close').onclick=()=>$('modal').close()
 function edit(p){
 if(historical()&&!p)return
 form.hidden=historical()
+$('deleteParcel').hidden=!p
 current=p;form.reset();$('scanTools').hidden=!!p;$('scanNotice').textContent='';$('error').textContent='';$('preview').hidden=true
 $('title').textContent=p?p.way:'Add parcel';$('save').textContent=p?'Save update':'Register parcel'
 $('trackingFields').hidden=!p
@@ -253,6 +266,54 @@ $('detail').innerHTML=historical()?'<b>'+esc(p.owner||'')+'</b><p>'+esc(p.addres
 $('history').innerHTML=p?'<hr><h2>Tracking history</h2><br>'+p.events.map(e=>'<div class="event">'+tag(e.status)+' <b>'+esc(e.place||'—')+'</b><small>'+stamp(e.time)+' PHT</small><p>'+esc(e.note)+'</p>'+gallery(e.media||[])+(e.photo?'<img alt="Stamped parcel evidence" src="'+e.photo+'">':'')+'</div>').join(''):''
 if(p){const last=p.events.find(e=>e.media?.length)?.media.at(-1);if(last){f.town.value=last.address[0]||"";f.region.value=last.address[1]||"";f.seq.value=Number(last.index)+1}f.status.value=p.events[0].status;f.place.value=p.events[0].place}
 $('modal').showModal();$('modal').scrollTop=0
+}
+const deletion=$('deleteDialog')
+let deleting=false
+$('deleteParcel').onclick=()=>{
+ if(!current||deleting||$('save').disabled)return
+ let photos=0,videos=0
+ for(const event of current.events){
+  if(event.photo)photos++
+  for(const item of event.media||[]){
+   if(item.blob.type.startsWith('video/'))videos++
+   else photos++
+  }
+ }
+ const count=(n,label)=>n+' '+label+(n===1?'':'s')
+ $('deleteSummary').textContent=[demo?'Demo':activeDay,current.way,current.owner,count(photos,'photo'),count(videos,'video'),clips.length?'Unsaved captures will also be discarded.':''].filter(Boolean).join(' · ')
+ $('deleteError').textContent=''
+ deletion.showModal()
+}
+$('cancelDelete').onclick=()=>deletion.close()
+deletion.oncancel=e=>{if(deleting)e.preventDefault()}
+$('confirmDelete').onclick=()=>{
+ if(deleting||!current||!deletion.open)return
+ const target=current,k=key()
+ const busy=value=>{deleting=$('confirmDelete').disabled=$('cancelDelete').disabled=value}
+ const failed=()=>{busy(false);$('deleteError').textContent='Could not delete the parcel. Please try again.'}
+ busy(true)
+ try{
+  const tx=db.transaction('register','readwrite'),store=tx.objectStore('register'),request=store.get(k)
+  let removed=false
+  request.onsuccess=()=>{
+   const records=request.result??(k==='demo'?data:[])
+   const index=records.findIndex(p=>p.way===target.way&&p.events.length===target.events.length&&p.events[0].time===target.events[0].time)
+   if(index<0)return
+   records.splice(index,1)
+   store.put(records,k)
+   removed=true
+  }
+  tx.onabort=failed
+  tx.oncomplete=()=>{
+   busy(false)
+   deletion.close()
+   $('modal').close()
+   current=null
+   $('history').replaceChildren()
+   $('result').textContent=removed?'Deleted parcel '+target.way+'.':'The parcel changed or was already removed. Review the refreshed register.'
+   load()
+  }
+ }catch{failed()}
 }
 const camera=$('camera'),live=$('live'),canvas=$('frame'),ctx=canvas.getContext('2d')
 let clips=[],urls=[],stream,watch,fix,bearing,animation,session=0,recorder,started,base
