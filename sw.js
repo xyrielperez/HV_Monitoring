@@ -1,4 +1,4 @@
-const build=10
+const build=11
 const prefix='parcelguard-shell-',cacheName=prefix+build
 const core=['index.html','import.js','mobile.js','files.js','transfer.js','scan.js','manifest.webmanifest','icon-192.png','icon-512.png','Waybill-template.xlsx']
 const extras=['vendor/xlsx.full.min.js','vendor/scan/zxing.min.js','vendor/scan/tesseract.min.js','vendor/scan/worker.min.js','vendor/scan/tesseract-core-lstm.wasm.js','vendor/scan/eng.traineddata.gz']
