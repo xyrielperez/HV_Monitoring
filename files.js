@@ -2,7 +2,6 @@
  const manager=$('manager'), tiles=$('tiles'), zip=$('zipFiles')
  let items=[],folder='',links=[],generation=0
  const folderIcon='<svg viewBox="0 0 24 24" fill="#dcf5ee" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 10h20"/></svg>'
- const mediaCount=p=>p.events.reduce((sum,e)=>sum+(e.media?.length||0)+Number(!!e.photo),0)
  const matchesFolder=(p,q)=>[p.way,p.owner||''].some(s=>s.toLowerCase().includes(q))
  function listing(){
   const q=$('folderSearch').value.trim().toLowerCase()

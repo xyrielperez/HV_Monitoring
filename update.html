@@ -24,7 +24,7 @@ h1{font-size:24px}button,a{display:inline-block;border:none;color:white;backgrou
    if(reg.active?.state==='activated'&&!reg.installing&&!reg.waiting&&sw.controller===reg.active){
     const files=await Promise.all(['./','./files.js','./transfer.js'].map(async path=>(await fetch(path,{cache:'no-store'})).text()))
     if(files[0].includes('data-build="'+latest+'"')&&files[1].includes('pcTransfer(blob)')&&files[2].includes('const pcTransfer=')){
-     status.textContent='Version '+latest+' ready in this browser. Open File manager to find Export & Upload to PC.'
+     status.textContent='Version '+latest+' ready in this browser. The dashboard now counts waybills with photos or videos.'
      document.getElementById('openApp').hidden=false
      return
     }
