@@ -61,6 +61,7 @@ $('importExcel').onclick = () => {
   clearPreview()
   $('importTitle').textContent = demo ? 'Import into demo' : 'Import waybills'
   sections.show(importer, 'importExcel')
+  importer.querySelector('.importBody').scrollTop = 0
 }
 $('dismiss').onclick = () => importer.close()
 importer.onclose = () => {
@@ -173,6 +174,9 @@ function countSelected() {
   $('allRows').indeterminate = n > 0 && n < valid
   $('summary').textContent =
     n + ' selected · ' + (batch.length - valid) + ' skipped · Existing parcels stay unchanged.'
+  if (!valid)
+    $('summary').textContent = 'No rows to import. Check for duplicates or invalid waybills.'
+  else if (!n) $('summary').textContent = 'Select at least one valid row to import.'
   commit.disabled = !n
   commit.textContent = 'Import selected (' + n + ')'
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="23">
+<html lang="en" data-build="24">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -181,7 +181,7 @@
             <i data-i="device"></i>
             Stored on this device · Manila time (PHT)
           </span>
-          <button id="versionInfo" aria-label="Version 23, check for updates">v23</button>
+          <button id="versionInfo" aria-label="Version 24, check for updates">v24</button>
         </div>
         <small id="dailyInfo"></small>
       </footer>
@@ -332,7 +332,7 @@
       </div>
       <hr />
       <div class="row between">
-        <b>ParcelGuard · v23</b>
+        <b>ParcelGuard · v24</b>
         <button id="checkUpdate">Check for updates</button>
       </div>
       <small id="updateStatus" role="status"></small>
@@ -497,36 +497,43 @@
         <h2 id="importTitle">Import waybills</h2>
         <button id="dismiss" aria-label="Close import">×</button>
       </div>
-      <p>
-        Use Waybill Number, Name of the Owner and Address. Format waybills as Text to keep leading
-        zeros. Only the waybill is required. All imports start as Pending.
-      </p>
-      <a href="Waybill-template.xlsx" download>Download Excel template</a>
-      <label>
-        Choose a spreadsheet
-        <input type="file" id="workbook" accept=".xlsx,.xls,.csv" />
-      </label>
-      <label id="sheetLabel" hidden>
-        Worksheet
-        <select id="sheet"></select>
-      </label>
-      <div role="status" id="summary"></div>
-      <div class="scroll">
-        <table id="previewTable" hidden>
-          <thead>
-            <tr>
-              <th><input id="allRows" type="checkbox" aria-label="Select all valid rows" /></th>
-              <th>Row</th>
-              <th>Waybill number</th>
-              <th>Name of the Owner</th>
-              <th>Address</th>
-              <th>Check</th>
-            </tr>
-          </thead>
-          <tbody id="batch"></tbody>
-        </table>
+      <div class="importBody">
+        <label class="fileChoice">
+          Choose Excel or CSV file
+          <input type="file" id="workbook" accept=".xlsx,.xls,.csv" />
+        </label>
+        <details>
+          <summary>Column guide &amp; Excel template</summary>
+          <p>
+            Use Waybill Number, Name of the Owner and Address. Only the waybill is required. Format
+            it as Text to keep leading zeros. Imports start as Pending.
+          </p>
+          <a href="Waybill-template.xlsx" download>Download Excel template</a>
+        </details>
+        <label id="sheetLabel" hidden>
+          Worksheet
+          <select id="sheet"></select>
+        </label>
+        <div role="status" id="summary"></div>
+        <div class="scroll">
+          <table id="previewTable" hidden>
+            <thead>
+              <tr>
+                <th><input id="allRows" type="checkbox" aria-label="Select all valid rows" /></th>
+                <th>Row</th>
+                <th>Waybill number</th>
+                <th>Name of the Owner</th>
+                <th>Address</th>
+                <th>Check</th>
+              </tr>
+            </thead>
+            <tbody id="batch"></tbody>
+          </table>
+        </div>
       </div>
-      <button class="primary" disabled id="commit">Import selected</button>
+      <div class="importActions">
+        <button class="primary" disabled id="commit">Import selected</button>
+      </div>
     </dialog>
 
     <!-- Classic scripts share register state and run in dependency order. -->

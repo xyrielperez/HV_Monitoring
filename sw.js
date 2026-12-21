@@ -1,4 +1,4 @@
-const build = 23
+const build = 24
 const prefix = 'parcelguard-shell-',
   cacheName = prefix + build
 const core = [

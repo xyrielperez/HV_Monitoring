@@ -1088,3 +1088,46 @@ input::file-selector-button {
     max-width: 150px;
   }
 }
+
+/* Keep confirmation outside the scrolling spreadsheet. */
+#importer[open] {
+  display: flex;
+  flex-direction: column;
+}
+#importer > .row,
+.importActions {
+  flex: none;
+}
+.importBody {
+  overflow: auto;
+  min-height: 0;
+}
+#importer .fileChoice {
+  margin: 4px 0 12px;
+  display: block;
+}
+#workbook {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  height: auto;
+  padding: 8px;
+}
+#workbook::file-selector-button {
+  background: #00796f;
+  color: white;
+  min-height: 42px;
+  cursor: pointer;
+}
+#importer details {
+  margin-bottom: 12px;
+}
+.importActions {
+  border-top: 1px solid var(--border);
+  background: white;
+}
+#commit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+}

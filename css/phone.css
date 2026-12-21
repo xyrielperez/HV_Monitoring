@@ -490,7 +490,8 @@ body.inSection #quickScan[aria-current] {
   color: white;
   box-shadow: inset 0 0 0 3px #57d7bc;
 }
-body.inSection dialog.mobilePage[open] {
+body.inSection dialog.mobilePage[open],
+body.inSection :is(#manager, #modal, #importer).mobilePage[open] {
   position: fixed;
   z-index: 10;
   inset: 0 0 auto;
@@ -762,5 +763,58 @@ body.inSection #bulkZip #startZip {
   }
   .emptyActions button {
     padding-inline: 8px;
+  }
+}
+body.inSection #importer.mobilePage[open] {
+  overflow: hidden;
+  padding-bottom: 10px;
+}
+@media (max-width: 600px) {
+  #importer .scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  #previewTable:not([hidden]),
+  #batch {
+    display: block;
+    min-width: 0;
+  }
+  #previewTable tr {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    align-items: center;
+    border-bottom: 1px solid #dce4eb;
+  }
+  #previewTable thead {
+    display: block;
+  }
+  #previewTable th {
+    position: static;
+  }
+  #previewTable th:nth-child(n + 3),
+  #batch td:nth-child(2) {
+    display: none;
+  }
+  #previewTable th:nth-child(2) {
+    font-size: 0;
+  }
+  #previewTable th:nth-child(2)::after {
+    content: 'Select all valid rows';
+    font-size: 12px;
+  }
+  #batch td:first-child {
+    grid-row: 1 / 5;
+  }
+  #batch td.desc {
+    grid-column: 2;
+    max-width: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 4px;
+    border: 0;
+  }
+  #batch td:nth-child(3),
+  #batch td:last-child {
+    font-weight: 700;
   }
 }
